@@ -1,0 +1,88 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          if [ -d "/Applications/Xcode_26.6.app" ]; then
+            sudo xcode-select -switch /Applications/Xcode_26.6.app
+          else
+            XCODE_PATH="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)"
+            if [ -n "$XCODE_PATH" ]; then
+              sudo xcode-select -switch "$XCODE_PATH"
+            elif [ -d "/Applications/Xcode.app" ]; then
+              sudo xcode-select -switch /Applications/Xcode.app
+            fi
+          fi
+          xcodebuild -version
+          swift --version
+
+      - name: Show project targets
+        run: xcodebuild -list -project LinDesk.xcodeproj
+
+      - name: Build .app (unsigned)
+        run: |
+          xcodebuild build \
+            -project LinDesk.xcodeproj \
+            -target LinDesk \
+            -configuration Release \
+            -sdk iphoneos \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Products" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Package IPA
+        run: |
+          set -e
+          APP="build/Products/LinDesk.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::未找到构建产物 $APP"
+            find build -maxdepth 4 -name "*.app" -print || true
+            exit 1
+          fi
+
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          test -f Payload/LinDesk.app/Info.plist
+          zip -qry LinDesk.ipa Payload
+
+          rm -rf Payload/LinDesk.app/PlugIns
+          test -f Payload/LinDesk.app/Info.plist
+          zip -qry LinDesk-NoExtensions.ipa Payload
+
+          ls -lh LinDesk*.ipa
+
+      - name: Upload LinDesk IPA (Full)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinDesk-ipa
+          path: LinDesk.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload LinDesk IPA (Single App ID)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinDesk-NoExtensions-ipa
+          path: LinDesk-NoExtensions.ipa
+          if-no-files-found: error
+          retention-days: 30

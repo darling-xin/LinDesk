@@ -1,0 +1,64 @@
+name: LinDesk
+options:
+  bundleIdPrefix: com.lindesk
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "26.0"
+  defaultConfig: Release
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  LinDesk:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: LinDesk
+        excludes:
+          - Resources/Info.plist
+          - Resources/LinDesk.entitlements
+      - path: Shared
+    resources:
+      - path: LinDesk/Resources/Assets.xcassets
+    entitlements:
+      path: LinDesk/Resources/LinDesk.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lindesk.app
+        PRODUCT_NAME: LinDesk
+        INFOPLIST_FILE: LinDesk/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: false
+    dependencies:
+      - target: LinDeskWidgets
+        embed: true
+
+  LinDeskWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: LinDeskWidgets
+        excludes:
+          - Resources/Info.plist
+          - Resources/LinDeskWidgets.entitlements
+      - path: Shared
+    entitlements:
+      path: LinDeskWidgets/Resources/LinDeskWidgets.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lindesk.app.widgets
+        PRODUCT_NAME: LinDeskWidgets
+        INFOPLIST_FILE: LinDeskWidgets/Resources/Info.plist
+        SKIP_INSTALL: true
+        APPLICATION_EXTENSION_API_ONLY: true
+        TARGETED_DEVICE_FAMILY: "1"

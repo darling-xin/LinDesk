@@ -1,0 +1,594 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AB3D9321454C9BCAE9EB9A31 /* JournalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9676B47E48CB134AAB93C06B /* JournalModels.swift */; };
+		16290B42205F1A41114AF44D /* JournalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9676B47E48CB134AAB93C06B /* JournalModels.swift */; };
+		61AF7A73BF4D3EAB3DBC4DA0 /* MetroModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB8FD1DEECEB72599B9398BC /* MetroModels.swift */; };
+		D70826FD6367DAEDFFEA8D5B /* MetroModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB8FD1DEECEB72599B9398BC /* MetroModels.swift */; };
+		5D2186FED29A802864836E67 /* PunchActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 296CF2048AA428B187F0E986 /* PunchActivityAttributes.swift */; };
+		656BBC896B8B716376340481 /* PunchActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 296CF2048AA428B187F0E986 /* PunchActivityAttributes.swift */; };
+		473307AC21036437928AC062 /* ShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8185BB87A113F221E83CFA1C /* ShiftModels.swift */; };
+		8E5D093123299C9310C4F11B /* ShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8185BB87A113F221E83CFA1C /* ShiftModels.swift */; };
+		EC88A139329F1A6D8C188D3E /* StudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E54B538B33AB3819A106326 /* StudyModels.swift */; };
+		292D07DBF154650A3CA13B8F /* StudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E54B538B33AB3819A106326 /* StudyModels.swift */; };
+		D1103D4F9D4AEE15232A1D10 /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC1EA22936165C521CCF1D6 /* AppGroupStore.swift */; };
+		1E0D403EBA16434E9264B06E /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC1EA22936165C521CCF1D6 /* AppGroupStore.swift */; };
+		454C3973DAA53B3D9345EFDC /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C90F2EE05C833FA4BE6FA31 /* AppState.swift */; };
+		98332344EF0354B62C486912 /* LinDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF7EB4700336B51EC9BD361 /* LinDeskApp.swift */; };
+		51B30ECBEAD7667BD350071C /* LiquidGlassModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C29086DE5AC16371F4D914FE /* LiquidGlassModifiers.swift */; };
+		A88CC58CD63BF161FACA02F8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CEDBD117C0C447420BF7589 /* Theme.swift */; };
+		46E5BA7DE7E86CA7D2AA17C3 /* MetroScheduleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E53670A47CE5C9455BCA312 /* MetroScheduleEngine.swift */; };
+		1EB2EA7B9DC11AEC472848F7 /* PunchReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5146BB4733F2FAFF8B82F5BF /* PunchReminderManager.swift */; };
+		AE3B9C3C1F435EA438D5FF93 /* ScheduleParserService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA7DE7FA74D324E344FE8B4 /* ScheduleParserService.swift */; };
+		F9E3EB8407AC8123F54932B8 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA192D4BF1161D6A8CA4E0FD /* WeatherService.swift */; };
+		C7734E2AB27B3F20A6A17F1A /* HomeLayoutEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F98373057ABD774502CE3B31 /* HomeLayoutEditorSheet.swift */; };
+		CC9A6E41CF345A6F5D1811A6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42B701734B869D0EEC1E45D /* HomeView.swift */; };
+		D3B01908C9CF4B42D55B1834 /* MetroBroadcastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B62E4AE10F6DD00F509838C /* MetroBroadcastCard.swift */; };
+		2EFE8192B3708AEACD682943 /* MetroSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47078C516ACC4FFDA8019745 /* MetroSettingsSheet.swift */; };
+		AF01B86B6AF5DDA2D9DABA74 /* PunchAlertBannerAndModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E65C48CE41F4356E3E4EA7 /* PunchAlertBannerAndModal.swift */; };
+		966088C7D7F07C4C94B1708E /* RestCountdownBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8C0B1F6C3680FD3824D0AB9 /* RestCountdownBar.swift */; };
+		579AD7178F48F95317D2D3BB /* ShiftActionReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A302EF4425D4552C24079D47 /* ShiftActionReminderCard.swift */; };
+		0D22D892F78D8D9210F0CD45 /* WeatherOverviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BDDE4BFD04D03FBDE425F2 /* WeatherOverviewCard.swift */; };
+		5722D13BA2719D3070F13098 /* CalendarCountdownSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19B4B69F0922B250A1A0524 /* CalendarCountdownSection.swift */; };
+		4DF717FA5DCDCE6CBA78C894 /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ECF65D4D7A738F94D973143 /* JournalView.swift */; };
+		D8534C29F44C8DF938749E38 /* WishlistSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FE792BA843AF59FA95451D5 /* WishlistSection.swift */; };
+		5E7E987BBE3BB638B44D2186 /* NurseExamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB88E1C85DA56C0C833AE37 /* NurseExamView.swift */; };
+		DF438CBF9B3F02B537E21D2D /* ScheduleImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A5728CC6C3B4163AEE5296 /* ScheduleImportSheet.swift */; };
+		34BD18BA2F385FD259203F26 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBA0B3D1873C6ABA5F22B78E /* ScheduleView.swift */; };
+		9B3C6D90FD9D7966958EAE4F /* ShiftTemplateEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE0C5196495407424972401 /* ShiftTemplateEditorSheet.swift */; };
+		6B6EEECEB944DBFE5BC49A7B /* LinDeskWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491502E6F47625B440AC54A2 /* LinDeskWidgetsBundle.swift */; };
+		FD6E0D2940D187784B51CD94 /* PunchLiveActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C65395BFD35A9F110DA0E24 /* PunchLiveActivityView.swift */; };
+		6BD8944ABC5A5EEDF4A9D0EE /* RestCountdownWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448C1609DF90C37F6300B7F2 /* RestCountdownWidget.swift */; };
+		88ACEB7D2B5303F8E82A2AE8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 81FA07C6C1581C3C55A61F62 /* Assets.xcassets */; };
+		D6A044150134C040F998FE57 /* LinDeskWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 56DF50AC6A0B83AF4DC26973 /* LinDeskWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		99E6A51DA0B86FE48AEB34ED /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B782A7BA13799BC605B19BFD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 038357DFAAF3BA138A0F70CF;
+			remoteInfo = LinDeskWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8881A1158C9802E1C6739ED3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D6A044150134C040F998FE57 /* LinDeskWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		72435E7BAF6B611E2DF257B8 /* LinDesk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LinDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		56DF50AC6A0B83AF4DC26973 /* LinDeskWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LinDeskWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C90F2EE05C833FA4BE6FA31 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		5CF7EB4700336B51EC9BD361 /* LinDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinDeskApp.swift; sourceTree = "<group>"; };
+		C29086DE5AC16371F4D914FE /* LiquidGlassModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassModifiers.swift; sourceTree = "<group>"; };
+		6CEDBD117C0C447420BF7589 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		81FA07C6C1581C3C55A61F62 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		219FCF7732DFFC7D31067802 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E83F2339CCE28EA99AE4AD64 /* LinDesk.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LinDesk.entitlements; sourceTree = "<group>"; };
+		3E53670A47CE5C9455BCA312 /* MetroScheduleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetroScheduleEngine.swift; sourceTree = "<group>"; };
+		5146BB4733F2FAFF8B82F5BF /* PunchReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PunchReminderManager.swift; sourceTree = "<group>"; };
+		CFA7DE7FA74D324E344FE8B4 /* ScheduleParserService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleParserService.swift; sourceTree = "<group>"; };
+		DA192D4BF1161D6A8CA4E0FD /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
+		F98373057ABD774502CE3B31 /* HomeLayoutEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeLayoutEditorSheet.swift; sourceTree = "<group>"; };
+		D42B701734B869D0EEC1E45D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		7B62E4AE10F6DD00F509838C /* MetroBroadcastCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetroBroadcastCard.swift; sourceTree = "<group>"; };
+		47078C516ACC4FFDA8019745 /* MetroSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetroSettingsSheet.swift; sourceTree = "<group>"; };
+		24E65C48CE41F4356E3E4EA7 /* PunchAlertBannerAndModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PunchAlertBannerAndModal.swift; sourceTree = "<group>"; };
+		A8C0B1F6C3680FD3824D0AB9 /* RestCountdownBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestCountdownBar.swift; sourceTree = "<group>"; };
+		A302EF4425D4552C24079D47 /* ShiftActionReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftActionReminderCard.swift; sourceTree = "<group>"; };
+		90BDDE4BFD04D03FBDE425F2 /* WeatherOverviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherOverviewCard.swift; sourceTree = "<group>"; };
+		E19B4B69F0922B250A1A0524 /* CalendarCountdownSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarCountdownSection.swift; sourceTree = "<group>"; };
+		2ECF65D4D7A738F94D973143 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
+		4FE792BA843AF59FA95451D5 /* WishlistSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WishlistSection.swift; sourceTree = "<group>"; };
+		DAB88E1C85DA56C0C833AE37 /* NurseExamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NurseExamView.swift; sourceTree = "<group>"; };
+		50A5728CC6C3B4163AEE5296 /* ScheduleImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleImportSheet.swift; sourceTree = "<group>"; };
+		FBA0B3D1873C6ABA5F22B78E /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
+		EBE0C5196495407424972401 /* ShiftTemplateEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftTemplateEditorSheet.swift; sourceTree = "<group>"; };
+		491502E6F47625B440AC54A2 /* LinDeskWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinDeskWidgetsBundle.swift; sourceTree = "<group>"; };
+		3C65395BFD35A9F110DA0E24 /* PunchLiveActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PunchLiveActivityView.swift; sourceTree = "<group>"; };
+		2CB38E5CAF821502013F6B4E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		DEB98777DC400DC03D6A96EE /* LinDeskWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LinDeskWidgets.entitlements; sourceTree = "<group>"; };
+		448C1609DF90C37F6300B7F2 /* RestCountdownWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestCountdownWidget.swift; sourceTree = "<group>"; };
+		9676B47E48CB134AAB93C06B /* JournalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalModels.swift; sourceTree = "<group>"; };
+		FB8FD1DEECEB72599B9398BC /* MetroModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetroModels.swift; sourceTree = "<group>"; };
+		296CF2048AA428B187F0E986 /* PunchActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PunchActivityAttributes.swift; sourceTree = "<group>"; };
+		8185BB87A113F221E83CFA1C /* ShiftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModels.swift; sourceTree = "<group>"; };
+		9E54B538B33AB3819A106326 /* StudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyModels.swift; sourceTree = "<group>"; };
+		4CC1EA22936165C521CCF1D6 /* AppGroupStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6EFAB1ECC0D092E20FE51FCD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11EF39465FB5B37CF41E367D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2F3A6B1E78F896718625FF06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				72435E7BAF6B611E2DF257B8 /* LinDesk.app */,
+				56DF50AC6A0B83AF4DC26973 /* LinDeskWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B9340614599AB78F485950C7 = {
+			isa = PBXGroup;
+			children = (
+				958F3E75C241E24BC1674221 /* LinDesk */,
+				3088F762B1B6E411C17E3C73 /* LinDeskWidgets */,
+				B46A6AFB1DC88CE23F6E63F1 /* Shared */,
+				2F3A6B1E78F896718625FF06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		958F3E75C241E24BC1674221 /* LinDesk */ = {
+			isa = PBXGroup;
+			children = (
+				9F0E38007598C800F7DB82FE /* App */,
+				EC7B68A19DEE75CAE04B395A /* DesignSystem */,
+				576CB9751B06110166E91781 /* Resources */,
+				5D22E4741B38DCD542D09922 /* Services */,
+				0DD243909BD78AB22BA33F6A /* Views */,
+			);
+			path = LinDesk;
+			sourceTree = "<group>";
+		};
+		9F0E38007598C800F7DB82FE /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3C90F2EE05C833FA4BE6FA31 /* AppState.swift */,
+				5CF7EB4700336B51EC9BD361 /* LinDeskApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EC7B68A19DEE75CAE04B395A /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				C29086DE5AC16371F4D914FE /* LiquidGlassModifiers.swift */,
+				6CEDBD117C0C447420BF7589 /* Theme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		576CB9751B06110166E91781 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				81FA07C6C1581C3C55A61F62 /* Assets.xcassets */,
+				219FCF7732DFFC7D31067802 /* Info.plist */,
+				E83F2339CCE28EA99AE4AD64 /* LinDesk.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		5D22E4741B38DCD542D09922 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				3E53670A47CE5C9455BCA312 /* MetroScheduleEngine.swift */,
+				5146BB4733F2FAFF8B82F5BF /* PunchReminderManager.swift */,
+				CFA7DE7FA74D324E344FE8B4 /* ScheduleParserService.swift */,
+				DA192D4BF1161D6A8CA4E0FD /* WeatherService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		0DD243909BD78AB22BA33F6A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				7E59B5CFC8B3B157EBE9955C /* Home */,
+				2CF0F3F0B42EB2252F1F4183 /* Journal */,
+				FB5B777DA088EFC736184BAB /* NurseExam */,
+				3F2BB2C25BEF9197C7698BD0 /* Schedule */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		7E59B5CFC8B3B157EBE9955C /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				F98373057ABD774502CE3B31 /* HomeLayoutEditorSheet.swift */,
+				D42B701734B869D0EEC1E45D /* HomeView.swift */,
+				7B62E4AE10F6DD00F509838C /* MetroBroadcastCard.swift */,
+				47078C516ACC4FFDA8019745 /* MetroSettingsSheet.swift */,
+				24E65C48CE41F4356E3E4EA7 /* PunchAlertBannerAndModal.swift */,
+				A8C0B1F6C3680FD3824D0AB9 /* RestCountdownBar.swift */,
+				A302EF4425D4552C24079D47 /* ShiftActionReminderCard.swift */,
+				90BDDE4BFD04D03FBDE425F2 /* WeatherOverviewCard.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		2CF0F3F0B42EB2252F1F4183 /* Journal */ = {
+			isa = PBXGroup;
+			children = (
+				E19B4B69F0922B250A1A0524 /* CalendarCountdownSection.swift */,
+				2ECF65D4D7A738F94D973143 /* JournalView.swift */,
+				4FE792BA843AF59FA95451D5 /* WishlistSection.swift */,
+			);
+			path = Journal;
+			sourceTree = "<group>";
+		};
+		FB5B777DA088EFC736184BAB /* NurseExam */ = {
+			isa = PBXGroup;
+			children = (
+				DAB88E1C85DA56C0C833AE37 /* NurseExamView.swift */,
+			);
+			path = NurseExam;
+			sourceTree = "<group>";
+		};
+		3F2BB2C25BEF9197C7698BD0 /* Schedule */ = {
+			isa = PBXGroup;
+			children = (
+				50A5728CC6C3B4163AEE5296 /* ScheduleImportSheet.swift */,
+				FBA0B3D1873C6ABA5F22B78E /* ScheduleView.swift */,
+				EBE0C5196495407424972401 /* ShiftTemplateEditorSheet.swift */,
+			);
+			path = Schedule;
+			sourceTree = "<group>";
+		};
+		3088F762B1B6E411C17E3C73 /* LinDeskWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				739C67A32212C00EF768CFF2 /* Resources */,
+				491502E6F47625B440AC54A2 /* LinDeskWidgetsBundle.swift */,
+				3C65395BFD35A9F110DA0E24 /* PunchLiveActivityView.swift */,
+				448C1609DF90C37F6300B7F2 /* RestCountdownWidget.swift */,
+			);
+			path = LinDeskWidgets;
+			sourceTree = "<group>";
+		};
+		739C67A32212C00EF768CFF2 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2CB38E5CAF821502013F6B4E /* Info.plist */,
+				DEB98777DC400DC03D6A96EE /* LinDeskWidgets.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B46A6AFB1DC88CE23F6E63F1 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AD3A955E2F0A10F0F167AA78 /* Models */,
+				91551BB70786ABCDB0CC68A8 /* Services */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AD3A955E2F0A10F0F167AA78 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				9676B47E48CB134AAB93C06B /* JournalModels.swift */,
+				FB8FD1DEECEB72599B9398BC /* MetroModels.swift */,
+				296CF2048AA428B187F0E986 /* PunchActivityAttributes.swift */,
+				8185BB87A113F221E83CFA1C /* ShiftModels.swift */,
+				9E54B538B33AB3819A106326 /* StudyModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		91551BB70786ABCDB0CC68A8 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4CC1EA22936165C521CCF1D6 /* AppGroupStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		892FD37A68F98417F924DED2 /* LinDesk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5505F9AF814A7F0992DE2402 /* Build configuration list for PBXNativeTarget "LinDesk" */;
+			buildPhases = (
+				4821909E9BF9E73E471FEA84 /* Sources */,
+				6EFAB1ECC0D092E20FE51FCD /* Frameworks */,
+				F667297ED3AB90EAC07798D4 /* Resources */,
+				8881A1158C9802E1C6739ED3 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				51706C2E79528CC907140437 /* PBXTargetDependency */,
+			);
+			name = LinDesk;
+			productName = LinDesk;
+			productReference = 72435E7BAF6B611E2DF257B8 /* LinDesk.app */;
+			productType = "com.apple.product-type.application";
+		};
+		038357DFAAF3BA138A0F70CF /* LinDeskWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8EB251B5FEF9F9B925BE1907 /* Build configuration list for PBXNativeTarget "LinDeskWidgets" */;
+			buildPhases = (
+				37A859133C5B7A49CE597D35 /* Sources */,
+				11EF39465FB5B37CF41E367D /* Frameworks */,
+				B56E96530BC9DC2EBA288692 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LinDeskWidgets;
+			productName = LinDeskWidgets;
+			productReference = 56DF50AC6A0B83AF4DC26973 /* LinDeskWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B782A7BA13799BC605B19BFD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					892FD37A68F98417F924DED2 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					038357DFAAF3BA138A0F70CF = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = 7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "LinDesk" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				en,
+				Base,
+			);
+			mainGroup = B9340614599AB78F485950C7;
+			productRefGroup = 2F3A6B1E78F896718625FF06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				892FD37A68F98417F924DED2 /* LinDesk */,
+				038357DFAAF3BA138A0F70CF /* LinDeskWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F667297ED3AB90EAC07798D4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				88ACEB7D2B5303F8E82A2AE8 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B56E96530BC9DC2EBA288692 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4821909E9BF9E73E471FEA84 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB3D9321454C9BCAE9EB9A31 /* JournalModels.swift in Sources */,
+				61AF7A73BF4D3EAB3DBC4DA0 /* MetroModels.swift in Sources */,
+				5D2186FED29A802864836E67 /* PunchActivityAttributes.swift in Sources */,
+				473307AC21036437928AC062 /* ShiftModels.swift in Sources */,
+				EC88A139329F1A6D8C188D3E /* StudyModels.swift in Sources */,
+				D1103D4F9D4AEE15232A1D10 /* AppGroupStore.swift in Sources */,
+				454C3973DAA53B3D9345EFDC /* AppState.swift in Sources */,
+				98332344EF0354B62C486912 /* LinDeskApp.swift in Sources */,
+				51B30ECBEAD7667BD350071C /* LiquidGlassModifiers.swift in Sources */,
+				A88CC58CD63BF161FACA02F8 /* Theme.swift in Sources */,
+				46E5BA7DE7E86CA7D2AA17C3 /* MetroScheduleEngine.swift in Sources */,
+				1EB2EA7B9DC11AEC472848F7 /* PunchReminderManager.swift in Sources */,
+				AE3B9C3C1F435EA438D5FF93 /* ScheduleParserService.swift in Sources */,
+				F9E3EB8407AC8123F54932B8 /* WeatherService.swift in Sources */,
+				C7734E2AB27B3F20A6A17F1A /* HomeLayoutEditorSheet.swift in Sources */,
+				CC9A6E41CF345A6F5D1811A6 /* HomeView.swift in Sources */,
+				D3B01908C9CF4B42D55B1834 /* MetroBroadcastCard.swift in Sources */,
+				2EFE8192B3708AEACD682943 /* MetroSettingsSheet.swift in Sources */,
+				AF01B86B6AF5DDA2D9DABA74 /* PunchAlertBannerAndModal.swift in Sources */,
+				966088C7D7F07C4C94B1708E /* RestCountdownBar.swift in Sources */,
+				579AD7178F48F95317D2D3BB /* ShiftActionReminderCard.swift in Sources */,
+				0D22D892F78D8D9210F0CD45 /* WeatherOverviewCard.swift in Sources */,
+				5722D13BA2719D3070F13098 /* CalendarCountdownSection.swift in Sources */,
+				4DF717FA5DCDCE6CBA78C894 /* JournalView.swift in Sources */,
+				D8534C29F44C8DF938749E38 /* WishlistSection.swift in Sources */,
+				5E7E987BBE3BB638B44D2186 /* NurseExamView.swift in Sources */,
+				DF438CBF9B3F02B537E21D2D /* ScheduleImportSheet.swift in Sources */,
+				34BD18BA2F385FD259203F26 /* ScheduleView.swift in Sources */,
+				9B3C6D90FD9D7966958EAE4F /* ShiftTemplateEditorSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		37A859133C5B7A49CE597D35 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				16290B42205F1A41114AF44D /* JournalModels.swift in Sources */,
+				D70826FD6367DAEDFFEA8D5B /* MetroModels.swift in Sources */,
+				656BBC896B8B716376340481 /* PunchActivityAttributes.swift in Sources */,
+				8E5D093123299C9310C4F11B /* ShiftModels.swift in Sources */,
+				292D07DBF154650A3CA13B8F /* StudyModels.swift in Sources */,
+				1E0D403EBA16434E9264B06E /* AppGroupStore.swift in Sources */,
+				6B6EEECEB944DBFE5BC49A7B /* LinDeskWidgetsBundle.swift in Sources */,
+				FD6E0D2940D187784B51CD94 /* PunchLiveActivityView.swift in Sources */,
+				6BD8944ABC5A5EEDF4A9D0EE /* RestCountdownWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		51706C2E79528CC907140437 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 038357DFAAF3BA138A0F70CF /* LinDeskWidgets */;
+			targetProxy = 99E6A51DA0B86FE48AEB34ED /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		969595A508627F35A110362C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4C95F91A6D5CD87BB5DB8FDD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C0DD1C3E4BFC124D878FE440 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LinDesk/Resources/LinDesk.entitlements;
+				INFOPLIST_FILE = LinDesk/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.lindesk.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		699FCDBED06EC64C8A6B513F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LinDesk/Resources/LinDesk.entitlements;
+				INFOPLIST_FILE = LinDesk/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.lindesk.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+		D575AB479E12FC2A0F74F307 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LinDeskWidgets/Resources/LinDeskWidgets.entitlements;
+				INFOPLIST_FILE = LinDeskWidgets/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.lindesk.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		F4E296410894D8ED26377CE5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LinDeskWidgets/Resources/LinDeskWidgets.entitlements;
+				INFOPLIST_FILE = LinDeskWidgets/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.lindesk.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "LinDesk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				969595A508627F35A110362C /* Debug */,
+				4C95F91A6D5CD87BB5DB8FDD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5505F9AF814A7F0992DE2402 /* Build configuration list for PBXNativeTarget "LinDesk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DD1C3E4BFC124D878FE440 /* Debug */,
+				699FCDBED06EC64C8A6B513F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8EB251B5FEF9F9B925BE1907 /* Build configuration list for PBXNativeTarget "LinDeskWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D575AB479E12FC2A0F74F307 /* Debug */,
+				F4E296410894D8ED26377CE5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B782A7BA13799BC605B19BFD /* Project object */;
+}

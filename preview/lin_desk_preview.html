@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lin desk — 私人极简手帐工作台</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg: #F4FBF8;
+      --card: #FFFFFF;
+      --raised: #E4F6EE;
+      --hairline: rgba(16, 42, 36, 0.09);
+      --ink: #102A24;
+      --ink-2: #3E5C54;
+      --ink-3: #6B867E;
+      --accent: #00875A;
+      --accent-fill: #00A884;
+      --on-accent: #FFFFFF;
+      --hero-bg: #00916D;
+      --on-hero: #FFFFFF;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      line-height: 1.55;
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* iOS 26 Liquid Glass 控制层（仅用于顶部悬浮胶囊、底部导航、分段条与弹窗控制层） */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 8px 24px rgba(15, 35, 30, 0.08);
+    }
+
+    .liquid-glass-dark {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    /* 极简内容卡片层（实心净面 + 1px 细线，保持视觉克制耐看） */
+    .lin-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .lin-raised {
+      background: var(--raised);
+    }
+
+    @media (min-width: 820px) {
+      .phone-shell {
+        width: 393px;
+        height: 820px;
+        border-radius: 52px;
+        padding: 11px;
+        background: linear-gradient(145deg, #27312E, #141B19);
+        box-shadow:
+          0 28px 64px rgba(13, 44, 36, 0.18),
+          0 0 0 1.5px rgba(255, 255, 255, 0.42) inset;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .phone-screen {
+        width: 100%;
+        height: 100%;
+        border-radius: 42px;
+        overflow: hidden;
+        position: relative;
+        background: var(--bg);
+      }
+    }
+
+    @media (max-width: 819px) {
+      .phone-shell {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        min-height: calc(100vh - 110px);
+      }
+      .phone-screen {
+        width: 100%;
+        min-height: calc(100vh - 110px);
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+      }
+    }
+
+    .app-scroll::-webkit-scrollbar { width: 0; height: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes trainGlide {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.06); }
+    }
+    .train-badge-glide {
+      animation: trainGlide 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-7 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-10">
+
+    <!-- 互动体验控制台（含极简配色切换 + 时段情景模拟） -->
+    <aside class="w-full max-w-md lg:w-80 lg:order-2 flex flex-col gap-3.5">
+      <div class="lin-card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center gap-3.5">
+          <img src="data:image/png;base64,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" alt="Lin desk" class="w-14 h-14 rounded-2xl shadow-sm shrink-0" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-bold tracking-tight" style="color:var(--ink)">Lin desk</h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:var(--raised); color:var(--accent)">极简液态玻璃</span>
+            </div>
+            <p class="text-xs mt-0.5" style="color:var(--ink-2)">6 套极简配色 · Kyle Desk 排班识别 · 方形倒计时</p>
+          </div>
+        </div>
+
+        <!-- 6 套简约配色选择器 -->
+        <div class="pt-3 border-t" style="border-color:var(--hairline)">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold" style="color:var(--ink)">主题配色方案（6 套可选）</span>
+            <button id="toggleDarkBtn" class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background:var(--raised); color:var(--accent)">切换夜间模式</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" id="consoleThemeGrid"></div>
+        </div>
+
+        <!-- 时段情景模拟 -->
+        <div class="pt-3 border-t space-y-2.5" style="border-color:var(--hairline)">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold" style="color:var(--ink)">时段情景模拟（实时联动）</span>
+            <span id="simTimeBadge" class="text-xs font-bold tabular-nums" style="color:var(--accent)">10:30 常规</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5" id="scenarioButtons">
+            <button data-sim="10:30" class="sim-btn text-left px-2.5 py-2 rounded-xl text-xs font-semibold transition-all">10:30 常规时段</button>
+            <button data-sim="08:05" class="sim-btn text-left px-2.5 py-2 rounded-xl text-xs font-semibold transition-all">08:05 上班前25分(置顶)</button>
+            <button data-sim="08:26" class="sim-btn text-left px-2.5 py-2 rounded-xl text-xs font-semibold transition-all">08:26 上班前4分(弹窗)</button>
+            <button data-sim="17:05" class="sim-btn text-left px-2.5 py-2 rounded-xl text-xs font-semibold transition-all">17:05 下班前25分(常规)</button>
+            <button data-sim="17:26" class="sim-btn text-left px-2.5 py-2 rounded-xl text-xs font-semibold transition-all">17:26 下班前4分(弹窗)</button>
+            <button id="toggleLockScreenBtn" class="text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-[#FF4D6D]/12 text-[#FF4D6D] border border-[#FF4D6D]/25">
+              预览 iPhone 锁屏大卡片
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <button id="resetDemoBtn" class="text-xs font-medium underline underline-offset-2" style="color:var(--ink-3)">恢复初始演示数据</button>
+            <span class="text-xs" style="color:var(--ink-3)">本地自动持久化</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- iPhone 交互主屏幕容器 -->
+    <main class="phone-shell lg:order-1">
+      <div class="phone-screen flex flex-col">
+
+        <!-- 锁屏大卡片预览模式（保持鲜艳醒目，一眼看见） -->
+        <div id="lockScreenOverlay" class="hidden absolute inset-0 z-50 flex flex-col justify-between p-5 text-white select-none"
+             style="background: linear-gradient(155deg, #0F766E 0%, #115E59 50%, #134E4A 100%);">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold px-2 pt-1 opacity-90">
+              <span class="tabular-nums">中国移动 5G</span>
+              <div class="w-24 h-6 bg-black rounded-full mx-auto"></div>
+              <span class="tabular-nums">94%</span>
+            </div>
+
+            <div class="text-center mt-6">
+              <div id="lockDateLine" class="text-sm font-semibold opacity-90">12月6日 星期日</div>
+              <div id="lockClockLine" class="text-7xl font-bold tracking-tight tabular-nums leading-none mt-1">08:26</div>
+              <div class="inline-flex items-center gap-2 mt-3 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-xs font-semibold">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.5L19 9.4l-4.5 1.9L12 16l-1.9-4.7L5.6 9.4l4.5-1.9z"/></svg>
+                <span id="lockWidgetText">再上 3 天休息 · 今日会员班</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 my-auto">
+            <div class="rounded-3xl p-5 shadow-2xl border border-white/40"
+                 style="background: linear-gradient(135deg, #FF2A55 0%, #FF5E3A 55%, #FF8C24 100%);">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold tracking-wide text-white/90">LIN DESK · 锁屏强提醒</div>
+                    <div id="lockBannerTitle" class="text-xl font-extrabold leading-tight">上班打卡 · 会员班</div>
+                  </div>
+                </div>
+                <span id="lockBannerTarget" class="px-3 py-1 rounded-full bg-white text-[#E11D48] text-sm font-extrabold tabular-nums">08:30</span>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-white/85">距离打卡仅剩</div>
+                  <div id="lockBannerCountdown" class="text-4xl font-black tabular-nums tracking-tight leading-none mt-1">04:12</div>
+                </div>
+                <button id="lockConfirmPunchBtn" class="px-4 py-3 rounded-2xl bg-white text-[#E11D48] text-sm font-extrabold shadow-lg active:scale-95 transition-transform flex items-center gap-1.5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  我已打卡
+                </button>
+              </div>
+            </div>
+
+            <div class="liquid-glass-dark rounded-2xl p-3.5 flex items-start gap-3">
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAABKh0lEQVR42rW9WZNl2XUettbe+8zDnXKsysqqruquHgA0QAgg0QIBkBQJkWGFLIdCnhR+sMIOvzj84rD9M/zkF1vPlkRHaKJEChQBEiCIBhpsooeq7q6qrrlyzjuP55y99/LDme+9WV0NUonuRlbWyXPPWXvvNXzrW2vhn3afAAAAYPZv+p/aN2t/+JxvAACBPt/1+HnvDwD0Oa+/+Bv8T3z/C68nUfszwfLXxUuy8kXw3I98zhfmv42f/Wv0S97/+ddT7a9Xd89f9/7rrycEEJ9xL1q5KX6OfQGf8zJY/lBauz3/uvdffz2VWwj/U9x//WYVz70XrbnpmiX5a+0LhM/ad1S7+m9UFvS844h/I7Jefpmly0T1OX7Jd6M1+vTFnpU+97vR857sxZ7/hVUlLf/dX0/10dprxAvqu8+xNnVt/kvL+jPejZatN3yeffe5lxx/abHQ868XSwf8b0LfVWRNa8SAlR9T/lvVb2Dl++d9k58/fM4HX/DY9MLrDfSiGunzLrl4nn7H55nvF3jm7CUJAAF1VSy4pNKpfk4RKyuCmCk2pLrbSpnZKJ4KKLsU61JmgEtPhZXHQwBd+WH+W7QsgBfQSPjchV+7JOJ5C0j1q19A7ebvk8lAp3fKPAyk+vZPZYVIK+oKABnm16YLwKhiH8tfRMxeG+sGCKtrQ4DpAwARIhYHnShbt/SGdelXN0HFQaC1Xhn90g6I+Bz6kZ4XuRBk+48AKfcfKX84yndwdQEYICDlHgcS6Mr2Tt+fMjFD7e+qL80q5xYvPoX5U2OmBglqx4mQcEktEgJLNRymp6j4zOyR6W/EGRO/pNtOdWWESKnoC7ljuV5UPHTlHLNMgxSvoSsflb5zqRiQVh9PVxcDqaoWsbhbIblMcIiYHqblU1h9L0pvhtlBXDY6iJhdgvTXdyjEL+22p+qZ8g1I+R8rol9/QBnUdA0AIRGW6rOq+hGIWP0UImaqGwu9A5k0EAmAlXci4JBbBaJUmVWlj8XewYoJREIAlsoZINNa+bFnWPEYsjWgv44PKZ6DATzvHGC23wkw0zyZKl3Vjct+GNbMva7/EmanAdcEFbn0s4OH9aApN9WUKwpgiJju+lT4CGytXq26XLk0MTU+mioWHRgSUNXGU76sz4ulXvQEpLYH4bP961TiGoEw20+ZgqGKk1GcW1p1/jTi8qJTTflkL4nLXln6J41Qc56wZpIyb4vnQsycsPrez4wSIlSdy2w7EwOGVQ83P7iFOS70P9Z+RvD59bm40Ke8wOQSIiFmlrZiZms7ipZuQIXVRVA1PVP1SEt7iQCIRLikqYsTs/xRuOR9s8q+RARkwCiLEwo/F5chiezoMMj0ftUusIpmrXvDuaLKnpDoc4bK4oWsR/6ROhN9ofovWnVaGwzh8nulpgyrS0KASIiwJP01z1aEdVgLOVILX9FzWKqUwhdYp4ko3yLlLxZ7n62xt6lHW2heSvUTItHncWfY5zO52fbPdRWtu5qoLrGKq1G+hgZIXb+qX6oREAlZKf0lE0e4gqpj3YQhYE36HBggS+9HxfbE6vZHyrwHtmyMKqp/DRiFVa2TWsKlo/MishUvulaIGpEQNeILhPrLJwMpfY1UmkQAQKweOhJmPl5172NN+a1oy6o9zLdwZW2KGIGI1h0mqMQm5Umkmv3jFeuaL6DOFByVyjATPRYe8Wecg4oNIPrsTAhmsRWVqpvW7f31fmfm9dfCbKxbmEydMKSVs17GtEsOFiulnVrOEnIohMigJguE9aofq+FC1e2ppiaoiHaWvAPC9EdURBSUfz59pmoRF2RCaruACu1PuB7qogs/h6Uufnk3jfl90oOfh1BsyepW9DtVl42W5VhIsLQFmF2BS67JkvQxdyNYdm9ksOwV1DUPZbct4jJKf5fS5WJEFSkuG2S8yA1dfwVVVCAiYRZnIcGLfyEhq7hZmEu7uiSsuJTWZd6QYFXiVLj92fJwWoMeY+qmU2GucWWrURqsrTePNVcidT4AATGPwbMwGwuXtsBNEZGIXiguE59te6H0fGAVTnuulUFKrQFlbiXmvlMNdsBVIDYLqdMjX8lPaU0WCACKlUKGhBoBeGrfsZbJYgTVoBWrRzpzcnTm8lN2uLAEnomnJ7USdGY3oRK2ZYWXVeib/PClH6HhoiwnrfGC8Dnav3j+ix25tdu/2PqpJ0eFu70CoiKUpxZLHYhQUaaayAXL4Va0SDChlnA9dAwwQKMCIqLM8GImGqJ1hjff+wTEMsNfOx8IxEAXIG0p/QwepNJ3ynCAUvr5oSVGlPtsBPV/ljJgDGjtFdk/tCSmF9c/mH92/o2mMjClCuJNpXVXGWiT+4VAlEbnDJEAhGahac9lMpjPLWE6wrSYcJnlC8fjjoUGEipNRBVYZEm4hfSRGGGhNqppCZZDsLW8AmL6u1nGgVIot7I9iArXFKkwFXlI/xlQBK1mEMt4sYh7P2fKsJL+ojSox2rSrS6ULHGS6hEsYKJ0L6cbSVJoeBGpwXQS2s5u2EwfTpKWpBhowQ2LG5q00kqR1qBT5c8xgy8rhlQjIMMll4nqQGGqvijN8lSg+AriVep9KvAorAAYq0k3/EwvqOouUGF6LsqGrwRilIG9hKtMIwQgBVWYLfWrcuWGuoDra7ATIigNHrMsYRyNB1Kp6+0tk4m5lIwxE9AgoUhLUpo0Alqcc2QEpEhJUomWilQaoLEM2saq4S3gVVYH0ZFWQQuqirXwKbIjgoikl6HWCh72ObygXEcsoWFEBYpGF9p3BF3F15EqmDETAICkEFFryh66vIywvmNYFkUBVxg6ziiej+ezzaDRdJwokZSdLSAgZGiAAAJNWmmdkALQHLnLTY6gSMcqiVUsSQGRwFyqlQ/EEkqEfJkAMPdu879jNeQ0U6iF9HF9znkZp8O1rIilv6KlJDR+FukEU6ur61F+LfmbDB6j6RveJpCyLFsmUepaIQBkeweX0EdEkFJvmIEC3ZuMbWHsN1qktSTKEFmgauiNiJxzAVwRKa0SqRDAYOgI2zdcBSpWMpax1AkS8Ny6pNu5inVnki2yqekF1X2W72wkRLYGvIIVvsHa/cpgmbtSGmEqPPbUpSBCKvH2dbdTtbQsVWAGItAyGR8Onv1VvBhpkvc+/rFOkjJyLN+/In0grbWHlmua3ekkTtR+a8MTItKSiHRqbAkpl36OihMRMQDBuMkNzkSicRzLYRTFUlvMaNpB22m6pgfAEyJFGkizqsHMsE0s98cSCEoViIsBksYLvUPECzLrWCZk8KJ8e2G3XoDlQTq3/JRLvxIrIUM05lLNFz315Mcf370bKXz11W8mSYTV56SKa5J61Yq1XX8YLQbT6VbQ2PHCWCZKp+cFS91AhX9DJUBNlKIEgnECTppirRYqQQQTmcFFYJkadCKTRCUxSSRVaifM9FumqghLKJvKjY24krSA1T8+B4bNvSBY7wVBDeCjKiqybH2rORisEhKAGOM6WQgnFMHu6OSD8yefPD0Y/P1/9L/p7F5FapCqp4ABSEVtw5VA5+ORyfnVZgeJ5jKRtAT5UQG4URkrp7FDqYERgSNjxIgo0nouEwQSjFlCeMLUQFKpREaxlgy0YMAziCcVcelZ5kn5wntYT+Cs4rR4sR2uc0OpyhPAMt9SZ9/gGr5QDkiVqixzo7iwu6f33n/n/zUs/9rL32ptffn0/Ke/+/f/u62tK0k0E8zIciyU+SGF6dZEDhq+ZR+Nh4s4fqmz5Qtzmswjraj+4kVegta8SB6LY7E+BAgCGSEjAgk6iSUACQSDM9twCEgpmagkUQlDbSBwVmALVHweQyhJHetStqkTkcVnBHiBsRVruZLruTYXsrWokmkpVys9eIzz8eBwPD3Vo9PHjz/+8pf/7m99+79ckPn4k78Qwt7ee0Nwo+ArVFMdWkHb8SdJPJhOAsu5HDQSFU+SRNOyg0u5YEu4LstK0GrGKL2ysPgcGHEkIkkUJ5pICQSToyUsJDNWaq4TrSRHZTFmIqZGm1im+D4zKlpigK1RQRfyp/GzqLY5nQQLolqNspmGYpq0doO2YTgkkBj/6JP/IBe9ZngFOZ8t5h2VCGHUjycxRKmpKRxkeDYYkqb9VsdA7EZRQgBEFdigiKczYdfydFQ5GQWvq6RMUNV0M0TGuAZSmmZSAySMyODM5KZUTJKaJBpJCwYWR0sAS0EPIqr7PMs+dEYHq0FguNYLWoogLvT1sfwHK2BNccrLCBEBSEsZNdtXHb+ldeK6luV4Z/0npmHO5wvTCS3L1UpR5oRkd9VABvHQds6mo+FsuhmEm64zimcLpUhnck6/dObyVDd6Fb2EIo2hq7h26ccTARHo6k0YA84YY5y4mGk4my+688UilqSBIdckJgmczXVvkcwSqYk4IkPEdSx6ypAExKUc+zLmugqOIZQptudBpRorpLMcgy+3JxcmAhmm++aX/4FluVE0YaDni+nRyTPDCK7svU4A3DAd22MM0y2ZKp+W5U2S+Hw8toRxudFcyGScSK2BSGfSr+mePCSrgGKFd1oCsqmwSxVVMdpYLioRaSBCkFotklgDABdzjf1EdaNkHMdSEQeutRjHeLbQZws5SVS6EuX+yzEvREpVAX5GSpLWO1DLmqs4xZWsSt1HLuwVkpbD4Ynj+LbtX770pvft4MHjd/unn9ju3pUrv7p3+WXbcSbz4dn500HvZO/ya54bkNZKkYMmZ/yg34+S5OXNbYPhYLFQukKkK+OvGpmaaDkrSiVljuroPtWIhuUhSgEgPU+SRCukVEUgY8hBKIBIq7nSTCoDyWLcYExrGCrqk3KE7NhGLvuCulUzVqv+S50bSvVk2NIvLHGOC9pswWZNVz5DBzTn7OjRB/PJeHv3xsbmlXbn2sb2648//b7f2N/cfX14/vjWh9+//+jWwfH9nd2Xr179UoYnS2x4Tn8+HU6nTcdtOc44imKpazQEKrR/wQXCaq6uTlOiIpqtONLVdShWjhAgVmqhYqUVAGouNADXWhsmxDEAcsbTxFdMeiE1UWIAGQxtzhYJ65Lcdk2VYriYHUJcZyRw1QjDslcBF+cdkWXkqpKAgDWeBCESMvHya9/4+8GPDh9/cn78OGzvvvTq12zLNg3x7s///Ts/+Q+LeCgM/NIb3/zb3/wvGBOgVZJQy3ClVuejISO41Ghq0nOpqDTzVDA085xijtXgKiWGyjxb4UUiUGkEqq9KBLCQSaxkymjXjNv9s+3ekYF8hOz86qukiUCnn8SAMY6amCRKSM+iJOSYMJ4oLZBpUHUZ0kV5LHGRD0vPSdJAadVzBwuXPgyRaSUtt/Xal3/j7u0fd8+Pu6Oz80H3yzevvf9Xf/bnP/0zy8Bmq/X1r333S298W6pEKaUImEZLGCeTYRRFu822YxjzJNGUUzRzxkuVzIlEBMgy/YP14H11TahiOErJIECsdSQTTRoAkTQxrgcD88ED2xbN4dPGL34evfnrw+/8LixmVMYdhAQckZBpFBMpzUWcmGgYZkYsXhEa0XL5Av7k6O4aBgpjigmNuKS0sGDmlHk+yqHcUqOyAvwnNC0XdfLo4XsPH344HgyaNrvz8J5phzuXb3z5K9/eu3RdJQlpzRDm86Rt+ZGUh72ua1ovb21LrRdS4ZJTzQpaLhbMzNLjgxptmUpvtKL0qcj1pMEKzWUcS1UN300p2yCY4f7+//cvrnYff+P0IXS2j/6n/zVGBpqwODs585tIM8Cz3ulb+1uW4CuwPenUZ8vcFazkhKnGzq0cdMI6zzmVPsMqEAIEVScrV8t5HKiS+YOn783mU9MKbtz8Vdt0Zk8/3L/8xa2XvhyEHQ16NO5F87nvBoKZHrcQ4XwylFrvNJsEtJAyS63npj53+CvFHESwBPnWEIrsuamqiTKtj4iQKLWQidIaAVIXVwO4pJvEms32P//93xdyenrl+n+4e/cfvbbxBBkSFZorP3RAQIKx8/HYYdq3zEhKjnUe87L2LxNuoubzV1E+AJ1tsTz/WaGe4/rog8rKFSIhjLv3f3r/wV9GsZqMF0ji9de/cWMjDDeue+2d2fBs2D3sDc7Gk+HmzrXL268EQoxm09l8sdloeaY5S5LULBccccrenBjl7JycRE6ZxSsT11gBiUqdRAWWxTTRIo5jJaurqYEsgCBRrfbOH3//++P+2Xe+8SuW6xx79i9cmzHkUlNl2Uv4FWA86v/GjUtaa15X58sMTqrVxYsVJki9WAtK6eNF9Kaa6s+JkgBANJuNGbdc20CyF4v5L37xgw+Jfvfv/fd89sG8f4aakNK0o+AEk8WsN544prUTBLFUUhVFA+luq6GkUEa9lcQPVZX9Cjs7yz8DIiZazpNEaVU4zUhEQCZAK1HNsP2Td3724N7t3/nWW8AwWcxls/GpoleGA8cLqEjEAACQIm0wcdrv3Wj5Lc9bJHElx7C+ZKr6zTpWBFWx0BT2KKHAuhKrSj8vZEg9DyJEbLYuz+dxFGkAYIzZlrdIjD/5j/+6f/LYsixumqPxiHOrE27LJDqfjudJtNtocsSFTPJ9o4uNr7OAq0Ad0tAqi2ZhKTbLfytLZWQ0BdQE8ySexbEmYphFa0RaASBBR+uG17j74NFP/+KHf/tvvWnaZhQv0LQO5guOuJjNtZIpoaUI7ZAgVmrcP93wnFhrhiyjryDlJPfnpdPZej4DVBN1NYlnnHpaK/3M20qPQpIk+1e+6Hnt2Xwyn0tNoDQKYcSzaeCEyNjTo2doWjdf+XrbbUii8XzW8HzXsqZJUqbza/+tBlNFPrIwsksJoFJZ5xoDpVazeLFQSbG26X00gNZ6C8E33d54+v3/+Eff+Mob7Y3OsN93He/u6dlIKseyMK3QqBwspbUhxEn/fFdPNYnzmWQVph6Rhotj4BoaupY2hEsl+xXa90X3zEPHVDNq03J+9avf/ZPv//55v68k2iYIRpYVxFGSJLR/43XX9c/PH54l85gMP9jaDhqLOEm04oxDYe+yFDnmeUIqU6CZaipQel3ioVhBxRGBaJHEkZYIxAA1UVb3RwCIWultzjzgCeEf/eEfvHFj/8aNGyenx57rHY9GT0bjMGhYtmOYJmOsoL2QJsH4NErY8HSDUW+2MJkRcmkKTp/ZcQRLL6i2KJW8D63HoZelrzF1DKtvnWbggWQSbW9f+7vf/cfvvveT85NTxwsv27C5sX/1i786OH98+5N37t67HS8WihRH65/8V/+7LYzhfMY5z8paiWpPTJmqz7/Jyv+oWhVSUBXywlRAkFpFSSK1TiM4KsEgQkCpqcOwiZyE84d/8G9Di33pi1/o9bumYcQAt09OTdNxHce2bdMy0yCh2GHCMM6Pn73MZaTZ436/IZPQYxvNJlGW169y1fNa2bUJmeX2FKnnVqUurSr+TKsWuqdOL0RAFIxHSdTauPR7v/ffoJRo2v37txbnh+/d/v47P/6jKJGmYSMKnWjPc5peMI+iNBeLVYAgC2GorBBY0oEVuBlIQ1mzgpogkTJWSbmdqBYBJ5oCpE1hccv70x/++bh38ru//RuT6TheLMJm+6cPHyYoOp7req7tOFyYWueLR8oUYjCd+rNuOzDfOZ/NuJocHWy0fd9xOWOc87zUBlONpNblzsTaYvAa5fHig5TXdGkGmNMoKMVmGGNJPH12dD9VAKZhu7bvNTaCTvunf/Ev/urxU891XM8lAlBssVh846u/g4YznYws06zVf1YSjXVUt7btc7pAtnKpyyC1iqTUWufk/jJPl2Z8FYBF6pJpC9P99OHjR59+/Ju//g2l9aDX3djY/vjo6GwRtxqh57qO41qOAwigU5OeBuVscHbwRRtP5vJcYsj5rHuuPHM6m1mGaZkGcg6MIRJe3HJC1N6uwj6qSgGz0huqHIhKDXvBM6+T7oVhkZaTUd8Q1hwGXZnED8GwjHvnPcdyOEctAYAnUfTqjTe/8sVf7w26iCgl44wXiHp+Y73cviDL9uarXq5BZhximSRS5cnh9D5Ytb0EwLS6YlmW5R6f977/J9/75t/6UtBoPnvysNlsHY0Gn/aHvuf5vu96nu26jHPSGWqtNTmmeTrobsRD07M/OO77ncvj89M2SWQiXsSY1mgiCkwzTOtqorCGBVUB5XqiM9tYwLnQuoDTy6TLKl8DkQEAY+LqtTePD++fnz5L4phzFAZ/9PijWTT3HK4kU5IYo2tXvvStr//eYr5IVCy4QAAhBOM8K88uI10iBgXQXiv8rrf2kKTjRCqtEUvsJ4+Ay5y91nrfNH3bvf/k6Ac/+MF2K9i7snfw7InvBQtN7x0cGZYT+J7reo7nCdPUOSalNQmGCijuHb3hWncHsyl3TCTdPWltbiIypbTSSmmlSdALeEFrkeYqfxqJCBg7Ofi4vXFVmDZpVVRZ1foXUJUwSUiKAPauvL7RvvTs8MFJ9xAW8Y2rNwM56MVsHnHG7E5nf7uzfffRLaWS7c4V1w2EEKZWyHkGsWQaJSv3JYRalFUp80195VipWEqgqmmgCpUkc6wSqTY52/ACy2/Ohrdu7HXeePXm6fEhEJiO+/N792LGN33P83zX8wzbLkKJ1Gt1bffZ6fEVTGIy7o0XrZ393rNHu0L4QYAMCtSnxs+mNcT+zAt6TuqXpbVWDA3DOjn4WCbzKze+JmOZ+ho5dZBWO0ek4ZshDIbk+v5rX/ja6wggaR7P2dHB5WtfnCs8Oj2cL3off/rEsgwgNIUd+A1AQMZy3VPyS5Z8MwJGoHPtioCgNcVSKq3z84KVhFgWS1Puq2459mXTMt2GSqIvfeHmZH/36PDpbDrd3Nx6/+mTs0R2Gg3Pcx3PtV0nJVLmjC+yDWMaRTg43PHtnx8PRNCKFzNz1Nvcu2KYJiJjDNP/YZ61pYvZbLWM2FL6haXIqEq0lJPBAahJv/t476VfASBAXhDIDcPM+MiVFA0QCWGcnx/89Gd/PJ1OuMHbzY39K6+4rUuO157O58fDs17vidLScVwh7DhecCE8x7NsmzFWURgZ3RsrYERhftNKGUKQSiVp2gDqJXU1fEITgCZiSXLwyZ2NN7/qIkSz8WAw7HdPR8Nhp7Px8PT0Xn/UCEPf8z3PczwPmdCZ+DNBmpZ58vTBDUEn8/hppDc6jdO7H10LQzcIOGNccC4455wjMoasRJTXl9LXuaFUcToznAaVSp4+eHfQO46mvaApFOnh6V0i2Nx9gzQJQzx69FG7uR2GLaVUxq8HUkRCGCcnT+/dv2XbThRFD+7fe/unf765vffWtWsRsvPBszhZuJ6jtV5ECynl7s6+HzYANFBKHMGi4iHziSt1ppS3ZJEaEi211uVeK1s3lVyePFImz3EevH1rf3vHD4KPP7plGtxm+vz0pNnu9Gez949PLccNfM/zXNsPhGEWCWggLbVuuM5gMvZmPd+z3n5y5rV3J93zMFl0Ll8TgjPBhGBCcMEZ44wxVubrcV27vZWEDEHVwiGA1qbpXH/1rWg27J4+XYwfR9OzxWx+fPQQmHt577XZpPuDP/79t7759zqdbSmnrOR6Y5LEV6680my24yh2LFcwlQjV6x79+9PDG1dfN7lhBz4A1xqAtGt6UZwMhj3HcQ1hAMO0pKOotkLQKfSd5zQQABOppE67E2EGMZeZ4RL3L9aScf7k/Vv94+MvvvraeW9w1uv/+Ec/9E38rd/8TpQk7z59CqbZ8D3X8xzfNy0rY0vk59HgjHMxOX32usXuD2cTtDYM0Tt5drPTth2HcS4EF0KI9AgwzpEt88fqyXXAsgPCOvpSftyTZDbu34bkfrx49slf/f6g9+loND4+fGJa1uGTu7PJdDIZEhKrOC0MUEnZbm1/7Vd+c76YEyITYJhgcEMTv3P/TqcR7l/eD4NmGIYEEHrt07PT897ZYjFXSgLpDD8jItI5blC4paS0XkiZpCw5ggoDAuvSRwLQWS4RVBzf2Nn8b//xP+aof/Kj77/99s/++T/75wcn54bl/OLx45GG0PODIPD8wLZdItA6WwAi0qQbrnfaO9tMRprw9vmos7k1PDrc4CxstTjnnHPBucG54IwzzhnDWnHUBU37lqLj5RiTNOPGYnr87MEPgXHSLIqT6aQbL4xm45tKy8cHDwhBxTFoAiDDsJWMc9owRtHiK2/+er939sHtt4VhkkbHRCRjOpt7jn1564rgx0fHJxYPDMNVMtFKKSULcVe8TZ07QagBlFZaFweiqIQsDkCx87NjkWpvpfWeEC+9+gXg4tLOhvHVL77/3i9+7a1vfvvbv/VHb789cewgk77nuE6OT2csOk3KM00JJLsHO5bx7tkI/KaOY+yfbV/aNQyTMTQENwwhhODpGiBbzUquejys2g5pNSpGZFpFzc7Nl17/+6bVUpq0JqXZVqu5tbOhpBqPBlqTwTlnXGl5fPRpVj9V6DAlf/s7/+BrX/lNxngSyyih0JLt0FVknHf7/e5UoB96GwjMdlzb9RkXJfOqxCOybzRQrKRUqkyyUAX4zDnr6dUaSixVkt5ksBu2NGPTYffs9LTX6/3Wr//ab3zrm+98dPsokY7thL7vB77rBYwL0jp7gLScD6Dhe92zw8sU9SP1eKY2Wp3hweMt1/HCgHOeqx4hBBeMc8aR4ToogZYUkcBaeUMdlsszTFqrzs5Xg9aN0eBgMRt6TscLNvvH73PBuWkgKMsNTMN6cPfn773/vW+89Z+/fOOtJJ6nHXoYwHg6+/pXv7t36dX3P353Plts+SbvPbPtreF4zMALXAu5WsTD4/Pj4fTp66983UVXKZW3jSsyb6g0KVKV2gOqE3ChSsMqdi8CSKIm0n7QtLxwMR2OR4NB93w2m7c3t/719/+l+dLVzc2NwPX9IHQ9XxiG1lQlGSmtO4E3iyPeP2pY1p897Qbtrcmwb88nnatXhTA4R8PghhBCMMGZEDz1fpZC33q6C9f1iqiU7kMligEglSwM4W5tf4FxwQBIa3Hla/PhA85iy3Z3Ll+bTgcPHrzn2P7jJ+9d2vtCYLc5MgCK40WUEJIE7u7uvrbpNzaajTs/+meeZft+czI67/YeHZ7eP+2ex4lcRLPQ39679OpiPtOklI5Z2rCPtCRdlBxgndyTdwQkLFuwlA35JKBDtO95TtBK4vl0NBj0zoeDXmdz64PHT71XXmq2277rha2G6/uGaWVbv2Q+aNMQgec+fnhnj8Gj4bxPYsd1jz/59Eaz6Xou4yAMYaRHINX/jFXkX2Mk4RIkTesKtbFgELCigi2tFiEZzxaT4WB4vhgPx5NRb9ztHj1+45Wbu5evHz653RucNRuNOJoP+s8+HX3f4qLp7ypsMdU4Gx91hz3XcALbmS4iI3SFlonQ793+s+OTAyIwTOGHLGDm6eQv338wQs0Dd2ezcVMDgZaqANLW8mzzOgPKVVU1KSZI7bt22NjQWk2H/dFo2D07CYPw8fn57dOzsNkKPS9sNFzXs2y74EtQHvQR0KVWYzSdOKMzZogPz8/bl68Nzo5aQM12J1U6+RczsgAgL+Snsi/euiIOAsALoAiiekkUIRfRZHD27N5iOo5k1B8Np7NFEHS+/Zv/hM+fdB//PJK4iBaaQiV1PB0Mx4/uP3vbFKbvdixxZdINKBaWaXbPHm5tXw9bl6bT0x/87C+fPnwYNN2tK9DaJtOh+UzdP/6TDx/9m632zldf/YdbzdelimmFLEyks2x8nqfRmQNEhXbKAwJ9xTLbjQ5yPumfTifjs5Mj23GmKnnn8VPDtgPPCRqh57uu6yJLsf4q6EAt37Ut+9mDj/cNdqs7Iq/BkOLTo2tbW6ZjMY5ccCNT/YJn3k9JDqnRA9YhymKdZc6Dn0qFHRKZlrtz7TVEhsg4Css0TcNExES+enT3x+dHD5DbiUpIa8Gshn9pp/PGef/RIpoy8SjY6oxOmsMRPzl7cuuTD9+8ud89fXLw+Fln12hfGXa2fGRCK5zOx6DtG3tf3t68vNG4qQl0/gZYUfWlgqhwRQutk/M8UWl92WRbYUuYznTUm03GZ8eHWmsvDH90596MWNv3/SBwPc807fJoVRtBIW749svt7cPxEE8fJ8A/6k8v33j1/NnjFsNmqyk4F4Yw0uczUuiZ8yxsrOnzWjNl0riu44aod8anmrmoV7+UJNc8X6u0FMJoBC0hrCiZvvvRvzvp3j7tf6pIz/wTis4/uHUehLZgPAzCk7PBweH7zICW99rR6DCOF5NY3rh+ZTg994g8q42oDWrD4to0mZjCJJM4F9VquooLpJeaZqZLoBE2LeN6s216jcV0MJtMuqcn48mw09l899Gj43nUaoRhEHheYDsuLeNG2X0459uuJ5lx8vB2C+jn52OvvSnjBZyf7lzeMUyDC24YhiGEYQpTiFL50wUVkRm5FukzCrWxxnRLca2qEWa5w8oq65quwfHpRz94958end1hHCzLAWSmxRvt4PH9w+7Z6PqNjYOT+7PZPPStpr9hGdeJTpNYvnLjcgKz/kApmSysfmC84uO1mMWGBRI5VxwQGeN5syHM+FRlzUuVfUvIMJ4vPn73ffbKzZdfFqDiQb/X7Z41mq17x8d3u4Mg9MMg8P3A9TxApvVyiRkDQMZcgzt24+HJE3NwdK7YwUJeu7z59JMPL/muH4SCC0MIk3PDEIYQnLNU+S/1iKi33iO4uGmNwJU8fdlEqtJJJO/yViMmapK+0/rg7r/5k3f+LwAyDEtJjBZaCJzPpgjU6ri97uiTjx83fN+0bMu+bMad+fi02Xyl098FYzaZjx3bXMwsU71qeq8pTlyA1hpIIwJjHFNcDHKiUKXqtMpYAdLILfH00WVTCNf73g/+zBfkO0bQaJxNxn91cGQ5buAHfhC4gc8FVzozbzqHW9IsKEPYCsKx0r0HH25y8fbR+cbu1eGg7yzmG1cuG6neEZnzz3madkGsVqcvl7rQhT2Nl2gplVsUBRBYVgIvNRICACBDWO9+/K/+9J3/m3PD5JbW3HUsFMy13CRWRHK7fakVdnvno0F/KOeL6ej85S/+w/n5L5q7b13eenDesshF3CvJLnn++VggtpTpr5SUYD5/FquAePFUddvwwtIvqSWVCpxM9eNyPUfZyaao8CCozVGni5uhfNaT5F4QLhVULpvSsokrLrVrSHO2eT9NukWoDfTy9m4M0y3dqkr7laUykeXAiCk+kbdMrHT6wAy7QYaIOc+NUGOOllRPWw76VErCqYSdMS1ApZKzo0u9T7TSohWfWye8pAEqGqluFUErkJUezsCJEWBRxFEyX2vs+YKhidnM8lJTi2ImMMOUfFafNlSdHERQJTxjhXlARKz6wemtGBJh/dkAUqpm4fZk0qd6AxPMhblExKo21cdimkcqdF3OtHmezln1gmqeEkI9Qb9k7LUiWbTQ18A5Y0WbinxrMFzpPFQ2vFnHYs05g4xWajmLCoXs5nrmqd5JgzWWTxKtDs/MYEuq2fFSERIBEi/K5Ytk4kpzyQIdwKJKJ6dD53Iv+qVXW3jhutCX6uz0zAuipS1fQ52W1jLr6ahJa6YJuNaMIU89oFSpLnegy6fvlDFxPVldxHS0ruiQsu0MehrKNlI3lqw+WiYq01rqMVXTHlSb78JqfSNrZKliej4h48hL3buU+U5lIhV+3kp1R0jXQeV6L0W+RKy0WkaF1S7XWRaX64R/8yD56/m874sl6y8oH14mX60bQ7356eJQv+A2V9s7X/TUn0U052uP58eU/R8u2d84XuyQgwAAAABJRU5ErkJggg==" alt="" class="w-10 h-10 rounded-xl shadow-sm shrink-0" />
+          <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold">Lin desk</span>
+                  <span class="text-white/70">现在</span>
+                </div>
+                <p id="lockNotifBody" class="text-xs text-white/95 mt-0.5 leading-snug">距离 08:30 上班只剩 5 分钟，记得打卡哦！</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center pb-2">
+            <button id="exitLockScreenBtn" class="px-5 py-2.5 rounded-full bg-white/25 backdrop-blur-md border border-white/35 text-xs font-bold hover:bg-white/35 transition-colors">
+              向上解锁返回 Lin desk
+            </button>
+          </div>
+        </div>
+
+        <!-- 主应用界面 -->
+        <div class="flex-1 flex flex-col min-h-0 relative">
+
+          <!-- 顶部状态栏与极简标题栏 -->
+          <header class="px-4 pt-2.5 pb-1 shrink-0 z-20">
+            <div class="hidden sm:flex items-center justify-between text-[11px] font-bold px-2 pb-1.5" style="color:var(--ink)">
+              <span id="statusBarTime" class="tabular-nums">10:30</span>
+              <div class="w-24 h-5 bg-[#111917] rounded-full"></div>
+              <div class="flex items-center gap-1.5">
+                <span>5G</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] tabular-nums" style="background:var(--raised); color:var(--ink)">94%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5 pb-1">
+              <div class="flex items-center gap-2">
+                <img src="data:image/png;base64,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" alt="Lin desk" class="w-8 h-8 rounded-xl shadow-sm" />
+                <div>
+                  <div class="text-base font-bold tracking-tight leading-none" style="color:var(--ink)">Lin desk</div>
+                  <div class="text-[10px] font-medium mt-0.5" style="color:var(--ink-3)">个人手帐工作台</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5" id="headerActions"></div>
+            </div>
+          </header>
+
+          <!-- 顶部最高优先级常驻栏：「再上几天就休息」（仅首页显示） -->
+          <div id="pinnedRestBarSlot" class="px-3.5 pt-1 pb-2 shrink-0 z-20"></div>
+
+          <!-- 滚动内容区域 -->
+          <div id="mainContentScroll" class="flex-1 overflow-y-auto app-scroll px-3.5 pt-1 pb-24 space-y-3"></div>
+
+          <!-- 鲜艳上下班前5分钟弹窗提醒 Modal -->
+          <div id="punchAlertModal" class="hidden absolute inset-0 z-40 flex flex-col justify-between p-6 text-white"
+               style="background: linear-gradient(155deg, #FF2E59 0%, #FF6347 52%, #FF9B3D 100%);">
+            <div class="flex justify-end pt-4">
+              <span class="px-3 py-1 rounded-full bg-black/20 text-xs font-bold">5 分钟紧急提醒</span>
+            </div>
+
+            <div class="text-center space-y-4 my-auto">
+              <div class="w-24 h-24 rounded-full bg-white/20 mx-auto flex items-center justify-center shadow-inner">
+                <svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <h2 id="modalPunchHeadline" class="text-3xl font-black tracking-tight">快去上班打卡！</h2>
+              <p id="modalPunchSub" class="text-sm font-semibold text-white/90">会员班 · 计划时间 08:30</p>
+
+              <div class="inline-block px-7 py-3 rounded-3xl bg-white/20 border border-white/45">
+                <div id="modalPunchCountdown" class="text-5xl font-black tabular-nums tracking-tight">04:12</div>
+              </div>
+
+              <p class="text-xs text-white/90 px-4">锁屏页面已同步展开超大实时活动提醒卡片</p>
+            </div>
+
+            <div class="space-y-2.5 pb-4">
+              <button id="modalConfirmPunchBtn" class="w-full py-4 rounded-2xl bg-white text-[#E11D48] text-base font-black shadow-xl active:scale-95 transition-transform">
+                我已完成打卡
+              </button>
+              <button id="modalSnoozeBtn" class="w-full py-3 rounded-2xl bg-white/20 text-white text-sm font-bold hover:bg-white/30 transition-colors">
+                2 分钟后再提醒
+              </button>
+            </div>
+          </div>
+
+          <!-- 通用底部弹出抽屉 Modal -->
+          <div id="sheetBackdrop" class="hidden absolute inset-0 z-40 bg-black/35 backdrop-blur-sm flex items-end justify-center">
+            <div id="sheetPanel" class="w-full rounded-t-3xl max-h-[86%] flex flex-col shadow-2xl border-t" style="background:var(--bg); border-color:var(--hairline);">
+              <div class="flex items-center justify-between px-5 py-3.5 border-b shrink-0" style="border-color:var(--hairline)">
+                <h3 id="sheetTitle" class="text-base font-bold" style="color:var(--ink)">设置</h3>
+                <button id="closeSheetBtn" class="w-8 h-8 rounded-full flex items-center justify-center" style="background:var(--raised); color:var(--ink-2)">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <div id="sheetBody" class="p-4 overflow-y-auto app-scroll space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- iOS 26 悬浮液态玻璃四标签底部导航栏 -->
+          <nav class="absolute bottom-3 left-3.5 right-3.5 z-30">
+            <div class="liquid-glass rounded-[28px] p-1.5 grid grid-cols-4 gap-1" id="bottomTabBar">
+              <button data-tab="home" class="tab-btn flex flex-col items-center justify-center py-2 rounded-3xl transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                <span class="text-[11px] font-bold mt-0.5">首页</span>
+              </button>
+              <button data-tab="exam" class="tab-btn flex flex-col items-center justify-center py-2 rounded-3xl transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span class="text-[11px] font-bold mt-0.5">护考</span>
+              </button>
+              <button data-tab="schedule" class="tab-btn flex flex-col items-center justify-center py-2 rounded-3xl transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="text-[11px] font-bold mt-0.5">排班</span>
+              </button>
+              <button data-tab="journal" class="tab-btn flex flex-col items-center justify-center py-2 rounded-3xl transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20.5s-7.5-4.4-9.4-8.8C1 8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.4 0 6 3.5 4.4 7.2-1.9 4.4-9.4 8.8-9.4 8.8z"/></svg>
+                <span class="text-[11px] font-bold mt-0.5">手帐</span>
+              </button>
+            </div>
+          </nav>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "lin_desk_preview_state_v2";
+
+  // ===== 6 套极简克制配色（支持浅色 / 夜间双模式） =====
+  const THEMES = {
+    mint: {
+      name: "薄荷青瓷", sub: "春城小清新", swatch: "#00A884",
+      light: { bg: "#F4FBF8", card: "#FFFFFF", raised: "#E4F6EE", hairline: "rgba(16,42,36,0.09)", ink: "#102A24", ink2: "#3E5C54", ink3: "#6B867E", accent: "#00875A", accentFill: "#00A884", onAccent: "#FFFFFF", heroBg: "#00916D", onHero: "#FFFFFF", glassBg: "rgba(255,255,255,0.72)", glassBorder: "rgba(255,255,255,0.85)" },
+      dark:  { bg: "#0A1410", card: "#11201A", raised: "#192E25", hairline: "rgba(232,247,240,0.10)", ink: "#E8F7F0", ink2: "#9EC2B2", ink3: "#729686", accent: "#38E0A3", accentFill: "#008E64", onAccent: "#FFFFFF", heroBg: "#007F5A", onHero: "#FFFFFF", glassBg: "rgba(17,32,26,0.76)", glassBorder: "rgba(255,255,255,0.14)" }
+    },
+    coral: {
+      name: "蜜桃珊瑚", sub: "元气暖阳", swatch: "#FF4D6D",
+      light: { bg: "#FFF7F5", card: "#FFFFFF", raised: "#FFEDE8", hairline: "rgba(31,20,18,0.08)", ink: "#1F1412", ink2: "#5C4742", ink3: "#7D655F", accent: "#D4351C", accentFill: "#EA435E", onAccent: "#FFFFFF", heroBg: "#E03C56", onHero: "#FFFFFF", glassBg: "rgba(255,255,255,0.74)", glassBorder: "rgba(255,255,255,0.86)" },
+      dark:  { bg: "#140E0D", card: "#1D1514", raised: "#281D1B", hairline: "rgba(249,236,234,0.10)", ink: "#F9ECEA", ink2: "#C2ABA7", ink3: "#947D79", accent: "#FF7459", accentFill: "#D4351C", onAccent: "#FFFFFF", heroBg: "#D4351C", onHero: "#FFFFFF", glassBg: "rgba(29,21,20,0.78)", glassBorder: "rgba(255,255,255,0.14)" }
+    },
+    sky: {
+      name: "海盐晴空", sub: "通透蔚蓝", swatch: "#0284C7",
+      light: { bg: "#F3F8FF", card: "#FFFFFF", raised: "#E5F0FF", hairline: "rgba(15,26,42,0.08)", ink: "#0F1A2A", ink2: "#46566E", ink3: "#64758F", accent: "#0062E0", accentFill: "#0284C7", onAccent: "#FFFFFF", heroBg: "#0275C7", onHero: "#FFFFFF", glassBg: "rgba(255,255,255,0.74)", glassBorder: "rgba(255,255,255,0.86)" },
+      dark:  { bg: "#0A1018", card: "#111926", raised: "#1A2536", hairline: "rgba(236,243,252,0.10)", ink: "#ECF3FC", ink2: "#A3B4CC", ink3: "#7689A3", accent: "#52A8FF", accentFill: "#0A6EF0", onAccent: "#FFFFFF", heroBg: "#0A6EF0", onHero: "#FFFFFF", glassBg: "rgba(17,25,38,0.78)", glassBorder: "rgba(255,255,255,0.14)" }
+    },
+    berry: {
+      name: "樱花莓果", sub: "轻甜玫粉", swatch: "#E11D74",
+      light: { bg: "#FFF5F9", card: "#FFFFFF", raised: "#FDE6F0", hairline: "rgba(36,17,26,0.08)", ink: "#24111A", ink2: "#614452", ink3: "#826271", accent: "#CF1B63", accentFill: "#CF1B63", onAccent: "#FFFFFF", heroBg: "#CF1B63", onHero: "#FFFFFF", glassBg: "rgba(255,255,255,0.74)", glassBorder: "rgba(255,255,255,0.86)" },
+      dark:  { bg: "#160C11", card: "#21131A", raised: "#2E1B25", hairline: "rgba(250,236,242,0.10)", ink: "#FAECF2", ink2: "#C7A7B5", ink3: "#997887", accent: "#FF6FA8", accentFill: "#D6246B", onAccent: "#FFFFFF", heroBg: "#D6246B", onHero: "#FFFFFF", glassBg: "rgba(33,19,26,0.78)", glassBorder: "rgba(255,255,255,0.14)" }
+    },
+    sage: {
+      name: "鼠尾草茶", sub: "极简静谧", swatch: "#4A7C59",
+      light: { bg: "#F6F8F5", card: "#FFFFFF", raised: "#E8EFE6", hairline: "rgba(26,36,29,0.08)", ink: "#1A241D", ink2: "#4E5E52", ink3: "#718175", accent: "#3D6B4F", accentFill: "#4A7C59", onAccent: "#FFFFFF", heroBg: "#3D6B4F", onHero: "#FFFFFF", glassBg: "rgba(255,255,255,0.74)", glassBorder: "rgba(255,255,255,0.86)" },
+      dark:  { bg: "#0E120F", card: "#161D18", raised: "#202A23", hairline: "rgba(236,242,237,0.10)", ink: "#ECF2ED", ink2: "#ADBEB1", ink3: "#809184", accent: "#85CE9D", accentFill: "#4A7C59", onAccent: "#FFFFFF", heroBg: "#3D6B4F", onHero: "#FFFFFF", glassBg: "rgba(22,29,24,0.78)", glassBorder: "rgba(255,255,255,0.14)" }
+    },
+    apricot: {
+      name: "暖杏奶油", sub: "温柔日晒", swatch: "#E07A16",
+      light: { bg: "#FFFBF2", card: "#FFFFFF", raised: "#FDF0D5", hairline: "rgba(38,26,14,0.08)", ink: "#261A0E", ink2: "#66523E", ink3: "#86715C", accent: "#C2550A", accentFill: "#E07A16", onAccent: "#FFFFFF", heroBg: "#D26C0F", onHero: "#FFFFFF", glassBg: "rgba(255,255,255,0.74)", glassBorder: "rgba(255,255,255,0.86)" },
+      dark:  { bg: "#14100B", card: "#1F1911", raised: "#2C2419", hairline: "rgba(250,241,228,0.10)", ink: "#FAF1E4", ink2: "#C4B29B", ink3: "#96856F", accent: "#FAA541", accentFill: "#D26C0F", onAccent: "#FFFFFF", heroBg: "#D26C0F", onHero: "#FFFFFF", glassBg: "rgba(31,25,17,0.78)", glassBorder: "rgba(255,255,255,0.14)" }
+    }
+  };
+
+  // ===== 昆明地铁全线网真实站点 =====
+  const KUNMING_METRO_LINES = [
+    {
+      id: "line1", name: "1号线 / 2号线首期", shortName: "1号线", color: "#E11D48",
+      stations: ["北部汽车站", "龙头街", "司家营", "羊肠村", "霖雨桥", "北辰", "金星", "白云路", "火车北站", "穿心鼓楼", "交三桥", "东风广场", "塘子巷", "环城南路", "昆明火车站", "福德", "日新路", "巫家坝", "昌宏西路", "晓东村", "珥季路", "星耀路", "新亚洲体育城", "南部汽车站", "斗南", "春融街", "驼峰街", "联大街", "谊康南路", "大学城", "大学城南"],
+      segmentMinutes: { "驼峰街|春融街": 3, "春融街|斗南": 5, "斗南|南部汽车站": 3, "南部汽车站|新亚洲体育城": 4, "新亚洲体育城|星耀路": 2, "星耀路|珥季路": 3 },
+      forwardTerminal: "大学城南", backwardTerminal: "北部汽车站",
+      firstMinute: 6 * 60 + 25, lastMinute: 22 * 60 + 57,
+      branchNote: "春融街站分叉：返程往「驼峰街」请注意车头方向为「大学城南」，勿坐昆明南站支线。"
+    },
+    { id: "line1_branch", name: "1号线支线（呈贡段）", shortName: "1号线支", color: "#DC2626", stations: ["春融街", "市级行政中心·清风", "宜和路", "白龙潭", "昆明南火车站"], segmentMinutes: {}, forwardTerminal: "昆明南火车站", backwardTerminal: "春融街", firstMinute: 6 * 60 + 20, lastMinute: 23 * 60 + 25, branchNote: "可在春融街站换乘 1 号线主线。" },
+    { id: "line3", name: "3号线", shortName: "3号线", color: "#EC4899", stations: ["西山公园", "车家壁", "普坪村", "石咀", "大渔路", "西部汽车站", "眠山", "昌源中路", "西苑", "梁家河", "市体育馆", "潘家湾", "五一路", "东风广场", "拓东体育馆", "大树营", "金马寺", "太平村", "虹桥", "东部汽车站"], segmentMinutes: {}, forwardTerminal: "东部汽车站", backwardTerminal: "西山公园", firstMinute: 6 * 60 + 20, lastMinute: 23 * 60 },
+    { id: "line4", name: "4号线", shortName: "4号线", color: "#F59E0B", stations: ["金川路", "大河埂", "海屯路", "小屯", "金鼎山北路", "苏家塘", "小菜园", "火车北站", "白龙路", "大树营", "菊花村", "菊华", "和甸营", "牛街庄", "朱家村", "羊甫头", "玉缘路", "广卫", "塔密", "斗南", "金桂街", "梅子村", "古城", "可乐村", "祥丰街", "牛头山", "联大街", "吴家营", "昆明南火车站"], segmentMinutes: {}, forwardTerminal: "昆明南火车站", backwardTerminal: "金川路", firstMinute: 6 * 60 + 20, lastMinute: 22 * 60 + 55 },
+    { id: "line5", name: "5号线", shortName: "5号线", color: "#10B981", stations: ["世博园", "白龙寺", "石闸", "穿金路", "火车北站", "圆通山", "华山西路", "五一路", "弥勒寺", "严家地", "金兰路", "福海", "广福路西口", "大坝", "迎海路", "渔户村", "兴体路", "庄家塘立交桥", "金家河", "福保", "滇池国际会展中心", "宝丰"], segmentMinutes: {}, forwardTerminal: "宝丰", backwardTerminal: "世博园", firstMinute: 6 * 60 + 20, lastMinute: 22 * 60 + 55 },
+    { id: "line6", name: "6号线（机场线）", shortName: "6号线", color: "#06B6D4", stations: ["塘子巷", "岔街", "东郊路", "菊华", "东部汽车站", "大板桥", "机场前", "机场中心"], segmentMinutes: {}, forwardTerminal: "机场中心", backwardTerminal: "塘子巷", firstMinute: 6 * 60 + 20, lastMinute: 22 * 60 + 30 }
+  ];
+
+  // ===== 日期工具（严格周一为每周第一天，对齐 Kyle Desk） =====
+  function dateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDateKey(k) {
+    const [y, m, d] = k.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(d, n) {
+    const res = new Date(d);
+    res.setDate(res.getDate() + n);
+    res.setHours(0, 0, 0, 0);
+    return res;
+  }
+
+  function startOfMondayWeek(d) {
+    const base = new Date(d);
+    base.setHours(0, 0, 0, 0);
+    const wd = base.getDay(); // Sun=0, Mon=1 .. Sat=6
+    const diff = (wd + 6) % 7;
+    return addDays(base, -diff);
+  }
+
+  function mondayToSundayDates(d) {
+    const mon = startOfMondayWeek(d);
+    return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+  }
+
+  function formatMDWeekday(d) {
+    const weeks = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${weeks[d.getDay()]}`;
+  }
+
+  function formatShortWeek(d) {
+    const weeks = ["日", "一", "二", "三", "四", "五", "六"];
+    return "周" + weeks[d.getDay()];
+  }
+
+  // ===== Kyle Desk 排班表格解析算法（JS 等价实现） =====
+  function weekdayOffsetFromText(text, allowStandalone = false) {
+    const lower = String(text || "").trim().toLowerCase();
+    const kw = [
+      ["星期一", 0], ["周一", 0], ["mon", 0],
+      ["星期二", 1], ["周二", 1], ["tue", 1],
+      ["星期三", 2], ["周三", 2], ["wed", 2],
+      ["星期四", 3], ["周四", 3], ["thu", 3],
+      ["星期五", 4], ["周五", 4], ["fri", 4],
+      ["星期六", 5], ["周六", 5], ["sat", 5],
+      ["星期日", 6], ["星期天", 6], ["周日", 6], ["周天", 6], ["sun", 6]
+    ];
+    for (const [k, off] of kw) {
+      if (lower.includes(k)) return off;
+    }
+    if (allowStandalone) {
+      const m = { "一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "六": 5, "日": 6, "天": 6 };
+      if (m[lower] !== undefined) return m[lower];
+    }
+    return null;
+  }
+
+  function extractMonthDayDate(text, referenceDate) {
+    const m = String(text || "").match(/(\d{1,2})[/\-月\.](\d{1,2})/);
+    if (!m) return null;
+    const month = Number(m[1]);
+    const day = Number(m[2]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const y = referenceDate.getFullYear();
+    const candidates = [y - 1, y, y + 1].map(yr => new Date(yr, month - 1, day));
+    candidates.sort((a, b) => Math.abs(a - referenceDate) - Math.abs(b - referenceDate));
+    return candidates[0];
+  }
+
+  function splitColumnsPreservingEmpty(line) {
+    if (line.includes("\t")) return line.split("\t").map(s => s.trim());
+    if (line.includes(",")) return line.split(",").map(s => s.trim());
+    if (line.includes("，")) return line.split("，").map(s => s.trim());
+    return line.trim().split(/\s+/);
+  }
+
+  function isHeaderRow(cols) {
+    const trimmed = cols.map(c => String(c || "").trim());
+    const nonEmpty = trimmed.filter(Boolean);
+    if (!nonEmpty.length) return false;
+    const wkCount = nonEmpty.filter(c => weekdayOffsetFromText(c, nonEmpty.length >= 5) !== null).length;
+    if (wkCount >= 3) return true;
+    const dtCount = nonEmpty.filter(c => extractMonthDayDate(c, new Date()) !== null).length;
+    if (dtCount >= 3) return true;
+    const joined = nonEmpty.join(" ");
+    if (["姓名", "人员", "名字", "员工", "护士"].some(k => joined.includes(k)) && nonEmpty.length >= 3) return true;
+    return false;
+  }
+
+  function cleanPersonName(raw) {
+    let text = String(raw || "").trim();
+    if (!text) return "";
+    const m = text.match(/^\d{1,2}[\.\、\s]+(.+)$/);
+    if (m) text = m[1].trim();
+    return text;
+  }
+
+  function isNonPersonRow(name) {
+    const t = String(name || "").trim();
+    if (!t) return true;
+    if (/^[\d.、]+$/.test(t) || /^\d+人$/.test(t)) return true;
+    return ["合计", "总计", "备注", "说明", "制表", "审核", "日期", "星期", "班次", "人数", "统计", "签字"].some(k => t.includes(k));
+  }
+
+  function resolveHeaderColumnDates(grid, headerIndices, fallbackStart) {
+    const colCount = grid[0]?.length || 0;
+    const explicitDates = {};
+    const weekdayOffsets = {};
+
+    for (const rIdx of headerIndices) {
+      const row = grid[rIdx] || [];
+      const standaloneCount = row.filter(c => ["一", "二", "三", "四", "五", "六", "日", "天"].includes(String(c || "").trim())).length;
+      for (let c = 0; c < Math.min(colCount, row.length); c++) {
+        const cell = String(row[c] || "").trim();
+        if (!cell) continue;
+        if (!explicitDates[c]) {
+          const dt = extractMonthDayDate(cell, fallbackStart);
+          if (dt) explicitDates[c] = dt;
+        }
+        if (weekdayOffsets[c] === undefined) {
+          const wd = weekdayOffsetFromText(cell, standaloneCount >= 4);
+          if (wd !== null) weekdayOffsets[c] = wd;
+        }
+      }
+    }
+
+    let resolvedWeekStart = fallbackStart;
+    let detectedStart = null;
+    const explicitCols = Object.keys(explicitDates).map(Number).sort((a, b) => a - b);
+    if (explicitCols.length) {
+      const firstC = explicitCols[0];
+      const firstD = explicitDates[firstC];
+      if (weekdayOffsets[firstC] !== undefined) {
+        resolvedWeekStart = addDays(firstD, -weekdayOffsets[firstC]);
+      } else {
+        resolvedWeekStart = startOfMondayWeek(firstD);
+      }
+      detectedStart = resolvedWeekStart;
+    }
+
+    const allDayCols = Array.from(new Set([...Object.keys(explicitDates), ...Object.keys(weekdayOffsets)].map(Number))).sort((a, b) => a - b);
+    if (!allDayCols.length) return { mapping: {}, detectedWeekStart: detectedStart };
+
+    const minDayCol = allDayCols[0];
+    const mapping = {};
+    for (let c = minDayCol; c < colCount; c++) {
+      if (explicitDates[c]) mapping[c] = explicitDates[c];
+      else if (weekdayOffsets[c] !== undefined) mapping[c] = addDays(resolvedWeekStart, weekdayOffsets[c]);
+    }
+
+    const mappedKeys = Object.keys(mapping).map(Number).sort((a, b) => a - b);
+    if (mappedKeys.length >= 4 && mappedKeys.length < 7) {
+      const firstC = mappedKeys[0];
+      const firstD = mapping[firstC];
+      for (let off = 0; off < 7; off++) {
+        const tc = firstC + off;
+        if (tc < colCount && !mapping[tc]) mapping[tc] = addDays(firstD, off);
+      }
+    }
+
+    const finalCols = Object.keys(mapping).map(Number).sort((a, b) => a - b).slice(0, 7);
+    const finalMapping = {};
+    for (const k of finalCols) finalMapping[k] = mapping[k];
+    return { mapping: finalMapping, detectedWeekStart: detectedStart };
+  }
+
+  function detectNameColumnIndex(grid, headerIndices, dataStartIndex, firstDayCol) {
+    if (firstDayCol <= 1) return 0;
+    const nameHeaders = ["姓名", "人员", "名字", "员工", "护士", "name"];
+    for (const rIdx of headerIndices) {
+      const row = grid[rIdx] || [];
+      for (let c = 0; c < Math.min(firstDayCol, row.length); c++) {
+        const cell = String(row[c] || "").trim().toLowerCase();
+        if (nameHeaders.some(k => cell.includes(k))) return c;
+      }
+    }
+
+    const ignoreHeaders = ["序号", "编号", "no", "id", "组别", "分组", "部门", "岗位", "职务", "备注"];
+    let bestCol = firstDayCol - 1;
+    let bestScore = -99999;
+
+    for (let c = 0; c < firstDayCol; c++) {
+      let score = 0;
+      for (const rIdx of headerIndices) {
+        const h = String(grid[rIdx]?.[c] || "").toLowerCase();
+        if (ignoreHeaders.some(k => h.includes(k))) score -= 100;
+      }
+      const vals = grid.slice(dataStartIndex).map(r => cleanPersonName(r[c])).filter(Boolean);
+      if (!vals.length) continue;
+      const numCount = vals.filter(v => /^\d+$/.test(v)).length;
+      if (numCount * 2 >= vals.length) score -= 80;
+      score += new Set(vals).size * 10;
+      score += vals.filter(v => v.length >= 2 && v.length <= 4 && !isNonPersonRow(v)).length * 5;
+      if (score > bestScore) { bestScore = score; bestCol = c; }
+    }
+    return bestCol;
+  }
+
+  function matchShiftTemplate(rawText, templates) {
+    const compact = String(rawText || "")
+      .trim()
+      .replace(/\u3000/g, "")
+      .replace(/[－—–]/g, "-")
+      .replace(/\s+/g, "");
+
+    const restT = templates.find(t => t.isRest) || templates[templates.length - 1];
+    if (!compact || compact.includes("休") || compact.includes("假") || ["/", "-", "--", "——", "无"].includes(compact)) {
+      return { shift: restT, rawLabel: compact || "休" };
+    }
+
+    const workTemplates = templates.filter(t => !t.isRest);
+    const exact = workTemplates.find(t => t.name === compact || t.code === compact);
+    if (exact) return { shift: exact, rawLabel: compact };
+
+    const contains = workTemplates.find(t => {
+      const core = t.name.replace("班", "");
+      return compact.includes(t.name) || (core && compact.includes(core)) || t.name.includes(compact);
+    });
+    if (contains) return { shift: contains, rawLabel: compact };
+
+    if (compact.includes("正") || compact.startsWith("早")) {
+      return { shift: workTemplates.find(t => t.name.includes("早") || t.name.includes("白")) || workTemplates[0], rawLabel: compact };
+    }
+    if (compact.startsWith("中") || compact.includes("白")) {
+      return { shift: workTemplates.find(t => t.name.includes("白")) || workTemplates[0], rawLabel: compact };
+    }
+    if (compact === "下" || compact.includes("夜") || compact.includes("晚")) {
+      return { shift: workTemplates.find(t => t.name.includes("晚")) || workTemplates[0], rawLabel: compact };
+    }
+
+    return { shift: null, rawLabel: compact };
+  }
+
+  function parseTableTextWithKyleAlgo(text, templates, weekStartDate) {
+    const rawLines = String(text || "").split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (!rawLines.length) return { drafts: [], detectedWeekStart: null };
+    const grid = rawLines.map(splitColumnsPreservingEmpty);
+    const nonEmptyGrid = grid.filter(r => r.some(c => String(c || "").trim().length > 0));
+    if (!nonEmptyGrid.length) return { drafts: [], detectedWeekStart: null };
+
+    const maxCols = Math.max(...nonEmptyGrid.map(r => r.length));
+    if (maxCols < 2) return { drafts: [], detectedWeekStart: null };
+    const normGrid = nonEmptyGrid.map(r => r.length >= maxCols ? r : [...r, ...Array(maxCols - r.length).fill("")]);
+
+    const scanCount = Math.min(normGrid.length, 6);
+    const headerRowIndices = [];
+    for (let i = 0; i < scanCount; i++) {
+      if (isHeaderRow(normGrid[i])) headerRowIndices.push(i);
+    }
+    const dataStartIndex = headerRowIndices.length ? Math.max(...headerRowIndices) + 1 : 0;
+    const fallbackStart = startOfMondayWeek(weekStartDate);
+
+    let dayColumnMap = {};
+    let detectedWeekStart = null;
+    if (headerRowIndices.length) {
+      const resolved = resolveHeaderColumnDates(normGrid, headerRowIndices, fallbackStart);
+      dayColumnMap = resolved.mapping;
+      detectedWeekStart = resolved.detectedWeekStart;
+    }
+    if (!Object.keys(dayColumnMap).length) {
+      const firstDayCol = maxCols >= 9 ? 2 : 1;
+      for (let off = 0; off < 7 && firstDayCol + off < maxCols; off++) {
+        dayColumnMap[firstDayCol + off] = addDays(fallbackStart, off);
+      }
+    }
+
+    const sortedDayCols = Object.keys(dayColumnMap).map(Number).sort((a, b) => a - b).slice(0, 7);
+    if (!sortedDayCols.length) return { drafts: [], detectedWeekStart };
+
+    const nameColIdx = detectNameColumnIndex(normGrid, headerRowIndices, dataStartIndex, sortedDayCols[0]);
+    const drafts = [];
+
+    for (let r = dataStartIndex; r < normGrid.length; r++) {
+      const row = normGrid[r];
+      if (isHeaderRow(row)) continue;
+      const hasSkipKeywordInLeftCols = row.slice(0, sortedDayCols[0]).some(cell => {
+        const trimmed = String(cell || "").trim();
+        return trimmed && !/^\d+[.、]?$/.test(trimmed) && isNonPersonRow(trimmed);
+      });
+      if (hasSkipKeywordInLeftCols) continue;
+      const personName = cleanPersonName(row[nameColIdx] || "");
+      if (!personName || isNonPersonRow(personName)) continue;
+
+      const dayTexts = sortedDayCols.map(c => String(row[c] || "").trim());
+      if (dayTexts.every(t => !t)) continue;
+
+      for (const c of sortedDayCols) {
+        const dt = dayColumnMap[c];
+        const cell = row[c] || "";
+        const { shift, rawLabel } = matchShiftTemplate(cell, templates);
+        drafts.push({
+          id: "d_" + r + "_" + c,
+          dateKey: dateKey(dt),
+          personName,
+          shiftId: shift ? shift.id : null,
+          rawLabel
+        });
+      }
+    }
+    return { drafts, detectedWeekStart };
+  }
+
+  // ===== 初始数据 =====
+  function makeSeedState() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const shifts = [
+      { id: "member", name: "会员班", code: "会", start: "08:30", end: "17:30", color: "#FF4D6D", isRest: false, requiresReport: true },
+      { id: "clinic", name: "跟诊班", code: "诊", start: "08:30", end: "17:30", color: "#00A884", isRest: false, requiresReport: true },
+      { id: "morning", name: "早班", code: "早", start: "08:00", end: "16:30", color: "#0284C7", isRest: false, requiresReport: false },
+      { id: "day", name: "白班", code: "白", start: "09:00", end: "18:00", color: "#F97316", isRest: false, requiresReport: false },
+      { id: "evening", name: "晚班", code: "晚", start: "13:30", end: "21:30", color: "#6366F1", isRest: false, requiresReport: false },
+      { id: "rest", name: "休息", code: "休", start: "00:00", end: "00:00", color: "#10B981", isRest: true, requiresReport: false }
+    ];
+
+    const colleagues = [
+      { id: "me", name: "林林", role: "本人 · 护理组", isMe: true },
+      { id: "c2", name: "苏苏", role: "护理组", isMe: false },
+      { id: "c3", name: "小雅", role: "跟诊组", isMe: false },
+      { id: "c4", name: "陈护士", role: "会员部", isMe: false },
+      { id: "c5", name: "雯雯", role: "治疗室", isMe: false },
+      { id: "c6", name: "周周", role: "导诊台", isMe: false }
+    ];
+
+    const myPattern = ["member", "clinic", "day", "rest", "clinic", "morning", "member", "day", "rest", "rest"];
+    const patterns = {
+      c2: ["day", "morning", "rest", "clinic", "member"],
+      c3: ["clinic", "rest", "member", "day", "morning"],
+      c4: ["morning", "member", "day", "clinic", "rest"],
+      c5: ["evening", "day", "rest", "morning", "evening"],
+      c6: ["rest", "day", "morning", "member", "clinic"]
+    };
+
+    const schedule = {};
+    for (let offset = -7; offset <= 35; offset++) {
+      const d = addDays(today, offset);
+      const k = dateKey(d);
+      const mIdx = ((offset % myPattern.length) + myPattern.length) % myPattern.length;
+      const dayMap = { me: myPattern[mIdx] };
+      for (const [cid, pat] of Object.entries(patterns)) {
+        const cIdx = ((offset % pat.length) + pat.length) % pat.length;
+        dayMap[cid] = pat[cIdx];
+      }
+      schedule[k] = dayMap;
+    }
+
+    return {
+      themeKey: "mint",
+      darkMode: false,
+      myStaffName: "林林",
+      shifts,
+      colleagues,
+      schedule,
+      metro: { lineId: "line1", homeStation: "驼峰街", workStation: "星耀路", walkMinutes: 5, calibrationOffset: 0, showOffWork: true },
+      homeOrder: ["task", "punch", "metro", "weather"],
+      completedTaskDates: [],
+      completedPunchInDates: [],
+      completedPunchOutDates: [],
+      punchReminderEnabled: true,
+      exam: { title: "2027年护士执业资格考试", date: "2027-04-24", streakDays: 12 },
+      studyTasks: [
+        { id: "st1", title: "循环系统常见病护理精练", subject: "专业实务", hint: "50 题", done: false },
+        { id: "st2", title: "静脉输液与急救操作要点背诵", subject: "实践能力", hint: "30 分钟", done: true },
+        { id: "st3", title: "消化系统高频错题二刷整理", subject: "错题复盘", hint: "20 题", done: false },
+        { id: "st4", title: "2025 护考真题卷（一）限时训练", subject: "真题模考", hint: "45 分钟", done: false }
+      ],
+      countdowns: [
+        { id: "cd1", title: "我的生日", date: dateKey(addDays(today, 2)), category: "生日", yearly: true, note: "草莓奶油小蛋糕" },
+        { id: "cd2", title: "滇池周末出行", date: dateKey(addDays(today, 14)), category: "出行", yearly: false, note: "海晏村看落日" },
+        { id: "cd3", title: "在一起纪念日", date: dateKey(addDays(today, 45)), category: "纪念日", yearly: true, note: "野生菌火锅" },
+        { id: "cd4", title: "护考一轮结束", date: dateKey(addDays(today, 28)), category: "考试", yearly: false, note: "检验刷题成果" }
+      ],
+      wishes: [
+        { id: "w1", title: "奶白色降噪头戴耳机", kind: "toBuy", tag: "学习好物", meta: "预算 ¥1,299", note: "背护考刷题时戴着超专注", done: false },
+        { id: "w2", title: "富士拍立得 Mini 12 薄荷绿", kind: "toBuy", tag: "手帐搭子", meta: "预算 ¥580", note: "记录每次出去玩的照片", done: false },
+        { id: "w3", title: "法式薄荷绿通勤开衫", kind: "toBuy", tag: "春城穿搭", meta: "预算 ¥260", note: "昆明早晚温差大刚好披", done: true },
+        { id: "w4", title: "大理沙溪古镇慢住两晚", kind: "toVisit", tag: "云南短途", meta: "大理 · 剑川", note: "玉津桥散步与喝手冲咖啡", done: false },
+        { id: "w5", title: "斗南花市夜场挑鲜切花", kind: "toVisit", tag: "昆明周边", meta: "1号线直达斗南站", note: "下班顺路买一束洋桔梗", done: false },
+        { id: "w6", title: "抚仙湖太阳山环湖日落", kind: "toVisit", tag: "周末兜风", meta: "玉溪 · 澄江", note: "挑个晴天去吹海风", done: false }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return makeSeedState();
+  }
+
+  let state = loadState();
+  let activeTab = "home";
+  let journalSegment = "calendar";
+  let wishFilter = "all";
+  let studyFilter = "全部";
+  let selectedScheduleDate = dateKey(new Date());
+  let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let selectedCalendarDate = dateKey(new Date());
+
+  let simTimeHM = "10:30";
+  let simSecondsOffset = 48;
+  let lockScreenOpen = false;
+  let punchModalDismissedFor = null;
+
+  let weather = {
+    temp: 17, high: 20, low: 8, humidity: 52, uv: 7, rainProb: 10,
+    condition: "晴间多云", dressTitle: "薄针织 + 轻便防风外套",
+    dressDetail: "春城早晚温差约 12°C，地铁空调温和，建议洋葱式叠穿并做好防晒。"
+  };
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function applyTheme() {
+    const theme = THEMES[state.themeKey] || THEMES.mint;
+    const t = state.darkMode ? theme.dark : theme.light;
+    const root = document.documentElement.style;
+    root.setProperty("--bg", t.bg);
+    root.setProperty("--card", t.card);
+    root.setProperty("--raised", t.raised);
+    root.setProperty("--hairline", t.hairline);
+    root.setProperty("--ink", t.ink);
+    root.setProperty("--ink-2", t.ink2);
+    root.setProperty("--ink-3", t.ink3);
+    root.setProperty("--accent", t.accent);
+    root.setProperty("--accent-fill", t.accentFill);
+    root.setProperty("--on-accent", t.onAccent);
+    root.setProperty("--hero-bg", t.heroBg);
+    root.setProperty("--on-hero", t.onHero);
+    root.setProperty("--glass-bg", t.glassBg);
+    root.setProperty("--glass-border", t.glassBorder);
+
+    const toggleDarkBtn = document.getElementById("toggleDarkBtn");
+    if (toggleDarkBtn) toggleDarkBtn.textContent = state.darkMode ? "切换明亮浅色" : "切换夜间模式";
+    renderConsoleThemes();
+  }
+
+  function renderConsoleThemes() {
+    const grid = document.getElementById("consoleThemeGrid");
+    if (!grid) return;
+    grid.innerHTML = Object.entries(THEMES).map(([k, th]) => {
+      const sel = state.themeKey === k;
+      return `
+        <button data-pick-theme="${k}" class="p-2 rounded-xl text-left border transition-all flex items-center gap-2"
+                style="background:var(--card); border-color:${sel ? 'var(--accent)' : 'var(--hairline)'}; border-width:${sel ? '2px' : '1px'};">
+          <span class="w-4 h-4 rounded-full shrink-0" style="background:${th.swatch}"></span>
+          <span class="text-[11px] font-bold truncate" style="color:var(--ink)">${th.name}</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function getSimulatedNow() {
+    const now = new Date();
+    const [hh, mm] = simTimeHM.split(":").map(Number);
+    now.setHours(hh, mm, simSecondsOffset % 60, 0);
+    return now;
+  }
+
+  function getShiftFor(colleagueId, dKey) {
+    const sid = state.schedule[dKey]?.[colleagueId];
+    return sid ? state.shifts.find(s => s.id === sid) || null : null;
+  }
+
+  function computeRestCountdown(now) {
+    const todayStart = new Date(now);
+    todayStart.setHours(0, 0, 0, 0);
+    const todayS = getShiftFor("me", dateKey(todayStart));
+    if (todayS && todayS.isRest) {
+      return { days: 0, nextRestDate: todayStart, todayShift: todayS, hasSchedule: true };
+    }
+    let hasSchedule = Boolean(todayS);
+    let workDays = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = addDays(todayStart, i);
+      const s = getShiftFor("me", dateKey(d));
+      if (s) {
+        hasSchedule = true;
+        if (s.isRest) return { days: workDays, nextRestDate: d, todayShift: todayS, hasSchedule: true };
+        workDays += 1;
+      }
+    }
+    return { days: workDays, nextRestDate: null, todayShift: todayS, hasSchedule };
+  }
+
+  function parseHMToMinutes(hm) {
+    const [h, m] = hm.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function minutesToHM(totalMins) {
+    const norm = ((totalMins % 1440) + 1440) % 1440;
+    return `${String(Math.floor(norm / 60)).padStart(2, "0")}:${String(norm % 60).padStart(2, "0")}`;
+  }
+
+  function evaluateMetroBroadcast(now, todayShift) {
+    const curMins = now.getHours() * 60 + now.getMinutes();
+    let isGoingHome = false;
+    let shouldPinToTop = false;
+    let phaseLabel = "日常通勤参考";
+
+    if (todayShift && !todayShift.isRest) {
+      const sMins = parseHMToMinutes(todayShift.start);
+      let eMins = parseHMToMinutes(todayShift.end);
+      if (eMins <= sMins) eMins += 1440;
+      const minsToWork = sMins - curMins;
+      const minsToOff = eMins - curMins;
+
+      if (minsToWork <= 30 && minsToWork >= -5) {
+        shouldPinToTop = true; isGoingHome = false; phaseLabel = "上班前半小时 · 已置顶";
+      } else if (minsToOff <= 30 && minsToOff >= -25) {
+        shouldPinToTop = false; isGoingHome = true; phaseLabel = "下班返程（不置顶）";
+      } else if (curMins > sMins && curMins < eMins) {
+        isGoingHome = true; phaseLabel = "返程方向预览";
+      }
+    }
+
+    const line = KUNMING_METRO_LINES.find(l => l.id === state.metro.lineId) || KUNMING_METRO_LINES[0];
+    const origin = isGoingHome ? state.metro.workStation : state.metro.homeStation;
+    const dest = isGoingHome ? state.metro.homeStation : state.metro.workStation;
+
+    const idxA = line.stations.indexOf(origin);
+    const idxB = line.stations.indexOf(dest);
+    let route = [origin, dest];
+    let dir = line.backwardTerminal;
+    if (idxA !== -1 && idxB !== -1) {
+      if (idxA <= idxB) { route = line.stations.slice(idxA, idxB + 1); dir = line.forwardTerminal; }
+      else { route = line.stations.slice(idxB, idxA + 1).reverse(); dir = line.backwardTerminal; }
+    }
+
+    let rideMins = 0;
+    for (let i = 0; i < route.length - 1; i++) {
+      rideMins += line.segmentMinutes[`${route[i]}|${route[i + 1]}`] || line.segmentMinutes[`${route[i + 1]}|${route[i]}`] || 3;
+    }
+
+    const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+    let headway = 8;
+    if (line.id === "line6") headway = 12;
+    else if (isWeekend) headway = (curMins >= 540 && curMins <= 1200) ? 7 : 9;
+    else if ((curMins >= 450 && curMins <= 540) || (curMins >= 1035 && curMins <= 1155)) headway = 6;
+    else if (curMins >= 1290) headway = 10;
+
+    const isOperating = curMins >= line.firstMinute && curMins <= line.lastMinute;
+    let remain = 0, nextTime = "--:--", followTime = "--:--", progress = 0.3;
+
+    if (isOperating) {
+      const stationOffset = (idxA >= 0 ? idxA : 0) % headway;
+      const cycle = curMins - line.firstMinute - stationOffset - (state.metro.calibrationOffset || 0);
+      const mod = ((cycle % headway) + headway) % headway;
+      remain = mod === 0 ? headway : (headway - mod);
+      nextTime = minutesToHM(curMins + remain);
+      followTime = minutesToHM(curMins + remain + headway);
+      progress = Math.min(0.95, Math.max(0.1, (headway - remain + now.getSeconds() / 60) / headway));
+    }
+
+    let tip = `步行约 ${state.metro.walkMinutes} 分钟进站 · 全程约 ${rideMins} 分钟`;
+    if (line.id === "line1" && isGoingHome && dest === "驼峰街") tip = line.branchNote;
+    else if (line.id === "line1" && !isGoingHome && origin === "驼峰街") tip = `步行约 ${state.metro.walkMinutes} 分钟到驼峰街站 · 直达无需换乘`;
+
+    return { line, origin, dest, dir, route, stopCount: Math.max(0, route.length - 1), rideMins, remain, nextTime, followTime, headway, progress, isOperating, isGoingHome, shouldPinToTop, phaseLabel, tip };
+  }
+
+  function evaluatePunchAlert(now, todayShift) {
+    const dk = dateKey(now);
+    if (!state.punchReminderEnabled || !todayShift || todayShift.isRest) {
+      return { activeAlert: null, summaryLabel: todayShift ? "今日休息无需打卡" : "暂无排班", summaryTime: "--:--", isDone: true, isUrgent: false, isClockIn: true };
+    }
+    const curMins = now.getHours() * 60 + now.getMinutes();
+    const sMins = parseHMToMinutes(todayShift.start);
+    let eMins = parseHMToMinutes(todayShift.end);
+    if (eMins <= sMins) eMins += 1440;
+
+    const inDone = state.completedPunchInDates.includes(dk);
+    const outDone = state.completedPunchOutDates.includes(dk);
+    const minsToIn = sMins - curMins;
+    const minsToOut = eMins - curMins;
+
+    if (!inDone && minsToIn <= 5 && minsToIn >= -2) {
+      return { activeAlert: { isClockIn: true, shift: todayShift, targetHM: todayShift.start, remainSecs: Math.max(30, minsToIn * 60 - now.getSeconds()) }, summaryLabel: `上班打卡 · ${todayShift.name}`, summaryTime: todayShift.start, isDone: false, isUrgent: true, isClockIn: true };
+    }
+    if (!outDone && minsToOut <= 5 && minsToOut >= -2) {
+      return { activeAlert: { isClockIn: false, shift: todayShift, targetHM: todayShift.end, remainSecs: Math.max(30, minsToOut * 60 - now.getSeconds()) }, summaryLabel: `下班签退 · ${todayShift.name}`, summaryTime: todayShift.end, isDone: false, isUrgent: true, isClockIn: false };
+    }
+    if (!inDone && curMins <= sMins + 30) {
+      return { activeAlert: null, summaryLabel: `上班打卡 · ${todayShift.name}`, summaryTime: todayShift.start, isDone: false, isUrgent: false, isClockIn: true };
+    }
+    if (!outDone) {
+      return { activeAlert: null, summaryLabel: `下班打卡 · ${todayShift.name}`, summaryTime: todayShift.end, isDone: false, isUrgent: false, isClockIn: false };
+    }
+    return { activeAlert: null, summaryLabel: "今日上下班打卡已完成", summaryTime: todayShift.end, isDone: true, isUrgent: false, isClockIn: false };
+  }
+
+  // ===== 渲染首页（极简克制单色风格） =====
+  function renderHome(now, restInfo) {
+    const dk = dateKey(now);
+    const todayShift = restInfo.todayShift;
+    const tmrShift = getShiftFor("me", dateKey(addDays(now, 1)));
+    const metro = evaluateMetroBroadcast(now, todayShift);
+    const punchInfo = evaluatePunchAlert(now, todayShift);
+    const taskDone = state.completedTaskDates.includes(dk);
+
+    let order = [...state.homeOrder];
+    if (metro.shouldPinToTop) order = ["metro", ...order.filter(k => k !== "metro")];
+
+    return order.map(mod => {
+      if (mod === "task") {
+        if (!todayShift || todayShift.isRest || taskDone) return "";
+        const isReport = todayShift.requiresReport || todayShift.name.includes("会员") || todayShift.name.includes("跟诊");
+        const badge = isReport ? `${todayShift.name} · 专属提醒` : `${todayShift.name} · 每日事项`;
+        const title = isReport ? "今天记得发送报表" : "今天记得录入工作表";
+        const desc = isReport ? "上「会员 / 跟诊」班次需提交当日报表，勾选后即收起。" : "常规班次别忘录入今日工作表，勾选后自动收起。";
+        const btnText = isReport ? "已发报表" : "已录工作表";
+        return `
+          <section class="lin-card p-4" style="border-color: var(--accent);">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl lin-raised flex items-center justify-center shrink-0" style="color:var(--accent)">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${isReport ? '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>' : '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'}</svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] font-bold" style="color:var(--accent)">${badge}</div>
+                <div class="text-sm font-bold mt-0.5" style="color:var(--ink)">${title}</div>
+                <div class="text-xs mt-0.5" style="color:var(--ink-2)">${desc}</div>
+              </div>
+              <button data-action="complete-daily-task" class="shrink-0 px-3 py-2 rounded-xl lin-raised flex flex-col items-center gap-1 active:scale-95 transition-transform" style="color:var(--accent)">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+                <span class="text-[11px] font-bold">${btnText}</span>
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      if (mod === "punch") {
+        const isUrgent = punchInfo.isUrgent && !punchInfo.isDone;
+        return `
+          <section class="lin-card p-4" style="${isUrgent ? 'border-color:#FF4D6D;' : ''}">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full lin-raised flex items-center justify-center shrink-0" style="color:${isUrgent ? '#FF4D6D' : 'var(--accent)'};">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate" style="color:var(--ink)">${punchInfo.summaryLabel}</div>
+                  <div class="text-xs tabular-nums mt-0.5" style="color:var(--ink-2)">
+                    ${punchInfo.isDone ? "当前无需操作，已保持自动监测" : `计划 ${punchInfo.summaryTime} · 前 5 分钟锁屏大卡片 + 弹窗`}
+                  </div>
+                </div>
+              </div>
+              ${punchInfo.isDone ? "" : `<button data-action="quick-punch" data-in="${punchInfo.isClockIn}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 active:scale-95 transition-transform" style="background:${isUrgent ? '#FF4D6D' : 'var(--accent-fill)'}; color:var(--on-accent)">打卡</button>`}
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <button data-action="test-punch-alert" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold lin-raised" style="color:var(--accent)">
+                测试鲜艳弹窗 & 锁屏大卡片
+              </button>
+              <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0" style="color:var(--ink-2)">
+                <input type="checkbox" data-action="toggle-punch-switch" ${state.punchReminderEnabled ? "checked" : ""} class="w-4 h-4 accent-[var(--accent-fill)]" />
+                自动提醒
+              </label>
+            </div>
+          </section>
+        `;
+      }
+
+      if (mod === "metro") {
+        const displayStations = metro.route.length <= 6
+          ? metro.route
+          : [metro.route[0], metro.route[Math.floor(metro.route.length * 0.25)], metro.route[Math.floor(metro.route.length * 0.5)], metro.route[Math.floor(metro.route.length * 0.75)], metro.route[metro.route.length - 1]];
+        const c = metro.line.color;
+        const badgePos = Math.min(90, Math.max(8, metro.progress * 32));
+
+        return `
+          <section class="lin-card p-4" style="${metro.shouldPinToTop ? 'border-color: var(--accent);' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white shrink-0" style="background:${c}">昆明地铁 · ${metro.line.shortName}</span>
+                <span class="text-xs font-medium truncate" style="color:var(--ink-2)">往 ${metro.dir}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${metro.shouldPinToTop ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold lin-raised" style="color:var(--accent)">${metro.phaseLabel}</span>` : (metro.isGoingHome ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold lin-raised" style="color:var(--ink-2)">${metro.phaseLabel}</span>` : "")}
+                <button data-action="open-metro-sheet" class="w-7 h-7 rounded-full lin-raised flex items-center justify-center" style="color:var(--ink-2)" title="换线/换站">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div>
+                <div class="text-xs font-medium" style="color:var(--ink-2)">${metro.origin} 站进站</div>
+                <div class="text-xl font-bold tabular-nums mt-0.5" style="color:${metro.isOperating && metro.remain <= 1 ? '#FF4D6D' : 'var(--ink)'}">
+                  ${metro.isOperating ? (metro.remain <= 1 ? '列车即将进站' : `${metro.remain} 分钟后进站`) : '今日运营已结束'}
+                </div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-sm font-bold" style="color:var(--accent)">本班 ${metro.nextTime}</div>
+                <div class="text-[11px]" style="color:var(--ink-3)">下一班 ${metro.followTime} · 约${metro.headway}分/班</div>
+              </div>
+            </div>
+
+            <div class="mt-3.5 pt-1">
+              <div class="relative h-6 flex items-center px-2">
+                <div class="w-full h-1.5 rounded-full relative" style="background:${c}28;">
+                  <div class="h-full rounded-full" style="width:${Math.round(metro.progress * 100)}%; background:${c};"></div>
+                </div>
+                <div class="absolute inset-x-2 flex items-center justify-between">
+                  ${displayStations.map((_, i) => {
+                    const isEnd = i === 0 || i === displayStations.length - 1;
+                    return `<span class="rounded-full ${isEnd ? 'w-3 h-3' : 'w-2.5 h-2.5'}" style="${isEnd ? `background:${c}; border:2px solid var(--card); box-shadow:0 0 0 1.5px ${c};` : `background:var(--card); border:2px solid ${c};`}"></span>`;
+                  }).join("")}
+                </div>
+                <div class="train-badge-glide absolute top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-black text-white shadow" style="left:${badgePos}%; background:${c};">列车</div>
+              </div>
+              <div class="flex items-start justify-between gap-1 mt-1 px-0.5">
+                ${displayStations.map((st, i) => {
+                  const isEnd = i === 0 || i === displayStations.length - 1;
+                  return `<span class="text-[10px] ${isEnd ? 'font-bold' : 'font-medium'} truncate text-center" style="color:${isEnd ? 'var(--ink)' : 'var(--ink-3)'}">${st}</span>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="mt-3 text-xs font-semibold" style="color:var(--ink)">${metro.origin} → ${metro.dest} · 共 ${metro.stopCount} 站 · 约 ${metro.rideMins} 分钟</div>
+            <div class="mt-1.5 px-2.5 py-1.5 rounded-xl text-[11px] lin-raised" style="color:var(--ink-2)">${metro.tip}</div>
+          </section>
+        `;
+      }
+
+      if (mod === "weather") {
+        return `
+          <section class="lin-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-lg font-bold" style="color:var(--ink)">${formatMDWeekday(now)}</div>
+                <div class="text-xs tabular-nums mt-0.5" style="color:var(--ink-3)">
+                  明日班次：${tmrShift ? `${tmrShift.name} (${tmrShift.isRest ? '全天休息' : tmrShift.start})` : '未排班'}
+                </div>
+              </div>
+              ${todayShift ? `<span class="px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 lin-raised" style="color:var(--ink)"><span class="w-2 h-2 rounded-full" style="background:${todayShift.color};"></span>今日 ${todayShift.name}</span>` : ""}
+            </div>
+
+            <div class="h-px" style="background:var(--hairline)"></div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl lin-raised flex items-center justify-center" style="color:var(--accent)">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+                </div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-bold tabular-nums" style="color:var(--ink)">${weather.temp}°</span>
+                    <span class="text-sm font-semibold" style="color:var(--ink-2)">昆明 · ${weather.condition}</span>
+                  </div>
+                  <div class="text-xs tabular-nums" style="color:var(--ink-3)">最高 ${weather.high}° / 最低 ${weather.low}° · 湿度 ${weather.humidity}% · UV ${weather.uv}</div>
+                </div>
+              </div>
+              <button data-action="refresh-weather" class="w-8 h-8 rounded-full lin-raised flex items-center justify-center" style="color:var(--ink-2)" title="刷新昆明天气">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+
+            <div class="p-3 rounded-xl lin-raised flex items-start gap-2.5">
+              <svg class="w-4 h-4 mt-0.5 shrink-0" style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+              <div>
+                <div class="text-xs font-semibold" style="color:var(--ink)">穿衣建议 · ${weather.dressTitle}</div>
+                <div class="text-xs mt-0.5" style="color:var(--ink-2)">${weather.dressDetail}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+      return "";
+    }).join("");
+  }
+
+  function renderPinnedRestBar(now, restInfo) {
+    const slot = document.getElementById("pinnedRestBarSlot");
+    if (activeTab !== "home") {
+      slot.innerHTML = "";
+      slot.classList.add("hidden");
+      return;
+    }
+    slot.classList.remove("hidden");
+
+    const nextText = !restInfo.hasSchedule
+      ? "前往「排班」导入或添加本周班表"
+      : (restInfo.nextRestDate ? `下次休息：${restInfo.nextRestDate.getMonth() + 1}月${restInfo.nextRestDate.getDate()}日 (${formatShortWeek(restInfo.nextRestDate)})` : "暂无休息日记录");
+
+    const rightSide = !restInfo.hasSchedule
+      ? `<button data-action="go-schedule-tab" class="px-2.5 py-1 rounded-full text-xs font-bold lin-raised" style="color:var(--accent)">去导入</button>`
+      : (restInfo.days > 0
+        ? `<div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full lin-raised">
+            ${Array.from({ length: Math.min(restInfo.days, 6) }, (_, i) => `<span class="h-1.5 rounded-full ${i === 0 ? 'w-3' : 'w-1.5 opacity-35'}" style="background:var(--accent)"></span>`).join("")}
+           </div>`
+        : `<span class="px-2.5 py-1 rounded-full text-xs font-bold lin-raised" style="color:var(--accent)">休息中</span>`);
+
+    slot.innerHTML = `
+      <div class="liquid-glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-full lin-raised flex items-center justify-center shrink-0" style="color:var(--accent)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 4.5L19 9.4l-4.5 1.9L12 16l-1.9-4.7L5.6 9.4l4.5-1.9z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight" style="color:var(--ink)">
+              ${!restInfo.hasSchedule ? '暂未导入排班' : (restInfo.days === 0 ? '今天休息 · 尽情充电' : `再上 <span class="text-xl font-extrabold tabular-nums" style="color:var(--accent)">${restInfo.days}</span> 天就休息`)}
+            </div>
+            <div class="text-[11px] truncate" style="color:var(--ink-2)">${nextText}</div>
+          </div>
+        </div>
+        ${rightSide}
+      </div>
+    `;
+  }
+
+  // ===== 渲染第二页：护考页面 =====
+  function renderExamPage(now) {
+    const target = new Date(state.exam.date + "T09:00:00");
+    const today0 = new Date(now); today0.setHours(0, 0, 0, 0);
+    const remainDays = Math.max(0, Math.ceil((target - today0) / 86400000));
+    const progress = Math.min(96, Math.max(12, Math.round(((365 - Math.min(365, remainDays)) / 365) * 100)));
+
+    const subjects = ["全部", "专业实务", "实践能力", "错题复盘", "真题模考"];
+    const filtered = studyFilter === "全部" ? state.studyTasks : state.studyTasks.filter(t => t.subject === studyFilter);
+    const doneCount = state.studyTasks.filter(t => t.done).length;
+    const rate = state.studyTasks.length ? Math.round((doneCount / state.studyTasks.length) * 100) : 0;
+
+    return `
+      <section class="lin-card p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold" style="color:var(--ink)">${state.exam.title}</div>
+            <div class="text-xs tabular-nums mt-0.5" style="color:var(--ink-2)">目标日期：${state.exam.date}</div>
+          </div>
+          <button data-action="edit-exam-date" class="px-2.5 py-1 rounded-full text-xs font-semibold lin-raised" style="color:var(--accent)">修改日期</button>
+        </div>
+        <div class="mt-3 flex items-end justify-between">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-4xl font-black tabular-nums leading-none" style="color:var(--accent)">${remainDays}</span>
+            <span class="text-base font-bold" style="color:var(--ink)">天</span>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold lin-raised tabular-nums" style="color:var(--accent)">连续打卡 ${state.exam.streakDays} 天</span>
+            <div class="text-xs tabular-nums" style="color:var(--ink-2)">今日完成 ${doneCount}/${state.studyTasks.length} 项</div>
+          </div>
+        </div>
+        <div class="mt-3 h-2 rounded-full lin-raised overflow-hidden">
+          <div class="h-full rounded-full" style="width:${progress}%; background:var(--accent-fill);"></div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        ${subjects.map(sub => {
+          const active = studyFilter === sub;
+          return `<button data-action="filter-study" data-sub="${sub}" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all" style="${active ? 'background:var(--accent-fill); color:var(--on-accent);' : 'background:var(--card); color:var(--ink-2); border:1px solid var(--hairline);'}">${sub}</button>`;
+        }).join("")}
+      </div>
+
+      <section class="lin-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-base font-bold" style="color:var(--ink)">每日学习任务</div>
+            <div class="text-xs tabular-nums" style="color:var(--ink-3)">今日进度 ${rate}%</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button data-action="reset-study-day" class="px-2.5 py-1.5 rounded-full text-xs font-semibold lin-raised" style="color:var(--accent)">开启明日打卡</button>
+            <button data-action="open-add-study" class="w-8 h-8 rounded-full flex items-center justify-center" style="background:var(--accent-fill); color:var(--on-accent)">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          ${filtered.length === 0 ? `<div class="text-center py-6 text-xs" style="color:var(--ink-3)">该科目暂无任务，点右上角 + 添加</div>` : filtered.map(task => `
+            <div class="p-3 rounded-xl flex items-center gap-3 border" style="background:${task.done ? 'var(--raised)' : 'var(--card)'}; border-color:var(--hairline); opacity:${task.done ? 0.72 : 1};">
+              <button data-action="toggle-study" data-id="${task.id}" class="shrink-0" style="color:var(--accent)">
+                ${task.done
+                  ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.7 8.3-5.3 5.3a1 1 0 0 1-1.4 0l-2.7-2.7a1 1 0 0 1 1.4-1.4l2 2 4.6-4.6a1 1 0 0 1 1.4 1.4z"/></svg>'
+                  : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>'}
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold ${task.done ? 'line-through' : ''}" style="color:${task.done ? 'var(--ink-3)' : 'var(--ink)'}">${task.title}</div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold lin-raised" style="color:var(--ink-2)">${task.subject}</span>
+                  <span class="text-[11px] tabular-nums" style="color:var(--ink-3)">${task.hint}</span>
+                </div>
+              </div>
+              <button data-action="delete-study" data-id="${task.id}" class="p-1.5" style="color:var(--ink-3)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== 渲染第三页：排班页面（含导入、删本周、删全部、周一至周日切换） =====
+  function renderSchedulePage(now) {
+    const todayKey = dateKey(now);
+    const tmrDate = addDays(now, 1);
+    const tmrKey = dateKey(tmrDate);
+    const todayShift = getShiftFor("me", todayKey);
+    const tmrShift = getShiftFor("me", tmrKey);
+
+    const selDateObj = parseDateKey(selectedScheduleDate);
+    const weekDates = mondayToSundayDates(selDateObj);
+    const weekRangeStr = `${weekDates[0].getMonth() + 1}月${weekDates[0].getDate()}日 - ${weekDates[6].getMonth() + 1}月${weekDates[6].getDate()}日`;
+    const isCurrentWeek = dateKey(startOfMondayWeek(selDateObj)) === dateKey(startOfMondayWeek(now));
+
+    const hasDayEntries = Boolean(state.schedule[selectedScheduleDate] && Object.keys(state.schedule[selectedScheduleDate]).length > 0);
+    const teamOrdered = [...state.colleagues.filter(c => c.isMe), ...state.colleagues.filter(c => !c.isMe)];
+
+    return `
+      <!-- 顶部今天与明天我的班次（单主色重点卡 + 极简白卡） -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div data-action="pick-shift" data-cid="me" data-date="${todayKey}" class="p-4 rounded-2xl cursor-pointer" style="background:var(--hero-bg); color:var(--on-hero);">
+          <div class="flex items-center justify-between text-xs opacity-85">
+            <span class="font-bold">今天我上</span>
+            <span class="tabular-nums">${now.getMonth() + 1}/${now.getDate()} ${formatShortWeek(now)}</span>
+          </div>
+          <div class="text-xl font-extrabold mt-1.5">${todayShift?.name || '未排班'}</div>
+          <div class="text-xs font-medium opacity-90 tabular-nums mt-0.5">${todayShift ? (todayShift.isRest ? '全天休息' : `${todayShift.start} - ${todayShift.end}`) : '点击设置或导入'}</div>
+        </div>
+
+        <div data-action="pick-shift" data-cid="me" data-date="${tmrKey}" class="lin-card p-4 cursor-pointer">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold" style="color:var(--ink-2)">明天我上</span>
+            <span class="tabular-nums" style="color:var(--ink-3)">${tmrDate.getMonth() + 1}/${tmrDate.getDate()} ${formatShortWeek(tmrDate)}</span>
+          </div>
+          <div class="text-xl font-extrabold mt-1.5" style="color:var(--accent)">${tmrShift?.name || '未排班'}</div>
+          <div class="text-xs font-medium tabular-nums mt-0.5" style="color:var(--ink-2)">${tmrShift ? (tmrShift.isRest ? '全天休息' : `${tmrShift.start} - ${tmrShift.end}`) : '点击设置'}</div>
+        </div>
+      </div>
+
+      <!-- 周一至周日 7 天切换条 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <button data-action="sched-prev-week" class="w-7 h-7 rounded-full lin-card flex items-center justify-center text-sm font-bold" style="color:var(--ink-2)">‹</button>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold tabular-nums" style="color:var(--ink-2)">${weekRangeStr}</span>
+            ${!isCurrentWeek ? `<button data-action="sched-this-week" class="px-2 py-0.5 rounded text-[11px] font-bold lin-raised" style="color:var(--accent)">回本周</button>` : ""}
+          </div>
+          <button data-action="sched-next-week" class="w-7 h-7 rounded-full lin-card flex items-center justify-center text-sm font-bold" style="color:var(--ink-2)">›</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5">
+          ${weekDates.map(d => {
+            const dk = dateKey(d);
+            const isSel = dk === selectedScheduleDate;
+            const isToday = dk === todayKey;
+            const ms = getShiftFor("me", dk);
+            return `
+              <button data-action="select-sched-date" data-date="${dk}" class="h-16 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all"
+                      style="${isSel ? 'background:var(--accent-fill); color:var(--on-accent);' : `background:var(--card); color:var(--ink); border:1px solid ${isToday ? 'var(--accent)' : 'var(--hairline)'};`}">
+                <span class="text-[10px] font-medium opacity-80">${isToday ? '今天' : formatShortWeek(d)}</span>
+                <span class="text-sm font-bold tabular-nums leading-tight">${d.getDate()}</span>
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${isSel ? 'var(--on-accent)' : (ms ? ms.color : 'transparent')};"></span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- 当日全员班次 或 空状态 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <span class="text-sm font-bold" style="color:var(--ink)">${selectedScheduleDate === todayKey ? '今天' : selectedScheduleDate.slice(5)} 全员班次</span>
+          ${hasDayEntries ? `<span class="text-xs" style="color:var(--ink-3)">点班次可修改</span>` : ""}
+        </div>
+
+        ${!hasDayEntries ? `
+          <div class="lin-card p-6 text-center space-y-3">
+            <div class="w-11 h-11 rounded-2xl lin-raised mx-auto flex items-center justify-center" style="color:var(--accent)">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold" style="color:var(--ink)">当日暂无排班数据</div>
+              <div class="text-xs mt-1" style="color:var(--ink-3)">可上传排班表截图或粘贴微信表格一键解析导入</div>
+            </div>
+            <button data-action="open-import-sheet" class="px-4 py-2 rounded-full text-xs font-bold" style="background:var(--accent-fill); color:var(--on-accent)">导入排班表</button>
+          </div>
+        ` : teamOrdered.map(person => {
+          const s = getShiftFor(person.id, selectedScheduleDate);
+          const dotCol = s ? s.color : "#6B867E";
+          return `
+            <button data-action="pick-shift" data-cid="${person.id}" data-date="${selectedScheduleDate}"
+                    class="w-full text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 relative overflow-hidden border transition-colors"
+                    style="background:${person.isMe ? 'var(--raised)' : 'var(--card)'}; border-color:${person.isMe ? 'var(--accent)' : 'var(--hairline)'};">
+              ${person.isMe ? `<span class="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full" style="background:var(--accent-fill)"></span>` : ""}
+              <div class="flex items-center gap-3 ${person.isMe ? 'pl-1.5' : ''}">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold"
+                     style="${person.isMe ? 'background:var(--accent-fill); color:var(--on-accent);' : 'background:var(--raised); color:var(--ink);'}">${person.name.slice(0, 1)}</div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold" style="color:var(--ink)">${person.name}</span>
+                    ${person.isMe ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:var(--accent-fill); color:var(--on-accent);">本人</span>` : ""}
+                  </div>
+                  <div class="text-xs" style="color:var(--ink-3)">${person.role}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold" style="background:${person.isMe ? 'var(--card)' : 'var(--raised)'}; color:var(--ink)">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:${dotCol};"></span>
+                  ${s ? s.name : '未排班'}
+                </span>
+                ${s && !s.isRest ? `<div class="text-[11px] tabular-nums mt-0.5" style="color:var(--ink-3)">${s.start} - ${s.end}</div>` : ""}
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  // ===== 渲染第四页：手帐（单色分段 + 日历 + 方形卡边倒计时 + 心愿清单） =====
+  function renderJournalPage(now) {
+    const segBar = `
+      <div class="liquid-glass rounded-full p-1 grid grid-cols-2 gap-1">
+        <button data-action="switch-journal" data-seg="calendar" class="py-2 rounded-full text-xs font-bold transition-all"
+                style="${journalSegment === 'calendar' ? 'background:var(--accent-fill); color:var(--on-accent);' : 'color:var(--ink-2);'}">日历倒计时</button>
+        <button data-action="switch-journal" data-seg="wishlist" class="py-2 rounded-full text-xs font-bold transition-all"
+                style="${journalSegment === 'wishlist' ? 'background:var(--accent-fill); color:var(--on-accent);' : 'color:var(--ink-2);'}">心愿清单</button>
+      </div>
+    `;
+
+    if (journalSegment === "calendar") {
+      const y = calendarCursor.getFullYear();
+      const m = calendarCursor.getMonth();
+      const first = new Date(y, m, 1);
+      const totalDays = new Date(y, m + 1, 0).getDate();
+      const leadEmpty = (first.getDay() + 6) % 7;
+      const todayKey = dateKey(now);
+
+      const cells = [];
+      for (let i = 0; i < leadEmpty; i++) cells.push(null);
+      for (let day = 1; day <= totalDays; day++) cells.push(new Date(y, m, day));
+
+      const sortedCountdowns = [...state.countdowns].map(ev => {
+        const base = new Date(ev.date + "T00:00:00");
+        const t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+        let occ = new Date(base);
+        if (ev.yearly) {
+          occ = new Date(t0.getFullYear(), base.getMonth(), base.getDate());
+          if (occ < t0) occ = new Date(t0.getFullYear() + 1, base.getMonth(), base.getDate());
+        }
+        const remain = Math.round((occ - t0) / 86400000);
+        return { ...ev, occKey: dateKey(occ), remain };
+      }).sort((a, b) => a.remain - b.remain);
+
+      const selShift = getShiftFor("me", selectedCalendarDate);
+      const selEvents = sortedCountdowns.filter(e => e.occKey === selectedCalendarDate);
+
+      return segBar + `
+        <section class="lin-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold tabular-nums" style="color:var(--ink)">${y}年${m + 1}月</span>
+            <div class="flex items-center gap-1.5">
+              <button data-action="cal-prev" class="w-7 h-7 rounded-full lin-raised flex items-center justify-center font-bold" style="color:var(--ink-2)">‹</button>
+              <button data-action="cal-today" class="px-2.5 py-1 rounded-full text-xs font-semibold lin-raised" style="color:var(--accent)">今天</button>
+              <button data-action="cal-next" class="w-7 h-7 rounded-full lin-raised flex items-center justify-center font-bold" style="color:var(--ink-2)">›</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center">
+            ${["一", "二", "三", "四", "五", "六", "日"].map(w => `<div class="text-[11px] font-semibold py-1" style="color:var(--ink-3)">${w}</div>`).join("")}
+            ${cells.map(d => {
+              if (!d) return `<div class="h-10"></div>`;
+              const dk = dateKey(d);
+              const isToday = dk === todayKey;
+              const isSel = dk === selectedCalendarDate;
+              const ms = getShiftFor("me", dk);
+              const hasEv = sortedCountdowns.some(e => e.occKey === dk);
+              return `
+                <button data-action="select-cal-date" data-date="${dk}" class="h-10 rounded-xl flex flex-col items-center justify-center transition-all"
+                        style="${isSel ? 'background:var(--accent-fill); color:var(--on-accent);' : (isToday ? 'background:var(--raised); color:var(--accent);' : 'color:var(--ink);')}">
+                  <span class="text-xs font-bold tabular-nums leading-none">${d.getDate()}</span>
+                  <div class="flex items-center gap-0.5 mt-1 h-2">
+                    ${ms ? `<span class="text-[8px] font-bold leading-none" style="color:${isSel ? 'var(--on-accent)' : ms.color};">${ms.code}</span>` : ""}
+                    ${hasEv ? `<span class="w-1 h-1 rounded-full" style="background:${isSel ? 'var(--on-accent)' : 'var(--accent)'}"></span>` : ""}
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <section class="lin-card p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold tabular-nums" style="color:var(--ink)">${selectedCalendarDate}</div>
+            <div class="text-xs mt-0.5" style="color:var(--ink-2)">
+              ${selEvents.length ? selEvents.map(e => e.title).join(" · ") : (selShift ? `我的班次：${selShift.name}` : "暂无倒计时安排")}
+            </div>
+          </div>
+          <button data-action="open-add-countdown" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0" style="background:var(--accent-fill); color:var(--on-accent)">+ 记日子</button>
+        </section>
+
+        <!-- 倒计时方形卡边网格（2 列 1:1 正方形描边卡） -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <div class="text-base font-bold" style="color:var(--ink)">生日与重要倒计时</div>
+              <div class="text-xs" style="color:var(--ink-3)">方形卡边展示 · 生日每年自动循环</div>
+            </div>
+            <button data-action="open-add-countdown" class="text-xs font-bold" style="color:var(--accent)">+ 新增</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            ${sortedCountdowns.map(ev => {
+              const isNear = ev.remain <= 3;
+              const iconSvg = ev.category === "生日"
+                ? '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/>'
+                : (ev.category === "出行"
+                  ? '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'
+                  : '<path d="M12 20.5s-7.5-4.4-9.4-8.8C1 8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.4 0 6 3.5 4.4 7.2-1.9 4.4-9.4 8.8-9.4 8.8z"/>');
+              return `
+                <div class="lin-card aspect-square p-4 flex flex-col justify-between relative" style="border-color:${isNear ? 'var(--accent)' : 'var(--hairline)'}; border-width:${isNear ? '1.5px' : '1px'};">
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="w-8 h-8 rounded-lg lin-raised flex items-center justify-center shrink-0" style="color:var(--accent)">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${iconSvg}</svg>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <span class="text-[11px] font-medium" style="color:var(--ink-3)">${ev.category}</span>
+                      <button data-action="delete-countdown" data-id="${ev.id}" class="p-0.5 opacity-60 hover:opacity-100" style="color:var(--ink-3)" title="删除">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="text-sm font-semibold truncate" style="color:var(--ink)">${ev.title}</div>
+                    <div class="flex items-baseline gap-1 mt-1">
+                      ${ev.remain === 0
+                        ? `<span class="text-2xl font-bold" style="color:var(--accent)">今天</span>`
+                        : `<span class="text-2xl font-bold tabular-nums" style="color:${isNear ? 'var(--accent)' : 'var(--ink)'}">${ev.remain}</span><span class="text-xs" style="color:var(--ink-3)">天</span>`}
+                    </div>
+                    <div class="text-[11px] tabular-nums mt-1" style="color:var(--ink-3)">${ev.occKey.replace(/-/g, "/")}</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    // 心愿清单
+    const buyPending = state.wishes.filter(w => w.kind === "toBuy" && !w.done).length;
+    const visitPending = state.wishes.filter(w => w.kind === "toVisit" && !w.done).length;
+    const filteredWishes = wishFilter === "all" ? state.wishes : state.wishes.filter(w => w.kind === wishFilter);
+
+    return segBar + `
+      <section class="lin-card p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-2.5 rounded-xl lin-raised">
+            <div class="text-xs font-semibold" style="color:var(--accent)">想买好物</div>
+            <div class="text-base font-bold tabular-nums mt-0.5" style="color:var(--ink)">${buyPending} 个待入手</div>
+          </div>
+          <div class="p-2.5 rounded-xl lin-raised">
+            <div class="text-xs font-semibold" style="color:var(--accent)">想去想玩</div>
+            <div class="text-base font-bold tabular-nums mt-0.5" style="color:var(--ink)">${visitPending} 处待打卡</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            ${[["all", "全部"], ["toBuy", "想买的东西"], ["toVisit", "想去想玩"]].map(([k, label]) => `
+              <button data-action="filter-wish" data-kind="${k}" class="px-2.5 py-1.5 rounded-full text-xs font-semibold"
+                      style="${wishFilter === k ? 'background:var(--accent-fill); color:var(--on-accent);' : 'background:var(--raised); color:var(--ink-2);'}">${label}</button>
+            `).join("")}
+          </div>
+          <button data-action="open-add-wish" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background:var(--accent-fill); color:var(--on-accent)">+ 写心愿</button>
+        </div>
+      </section>
+
+      <div class="space-y-2.5">
+        ${filteredWishes.map(w => `
+          <section class="lin-card p-3.5 flex items-center gap-3">
+            <button data-action="toggle-wish" data-id="${w.id}" class="shrink-0" style="color:var(--accent)">
+              ${w.done
+                ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.7 8.3-5.3 5.3a1 1 0 0 1-1.4 0l-2.7-2.7a1 1 0 0 1 1.4-1.4l2 2 4.6-4.6a1 1 0 0 1 1.4 1.4z"/></svg>'
+                : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>'}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold ${w.done ? 'line-through' : ''} truncate" style="color:${w.done ? 'var(--ink-3)' : 'var(--ink)'}">${w.title}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold lin-raised shrink-0" style="color:var(--ink-2)">${w.tag}</span>
+              </div>
+              <div class="text-xs mt-0.5" style="color:var(--ink-2)">${[w.meta, w.note].filter(Boolean).join(" · ")}</div>
+            </div>
+            <button data-action="delete-wish" data-id="${w.id}" class="p-1 shrink-0" style="color:var(--ink-3)">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+          </section>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // ===== 主渲染循环 =====
+  function render() {
+    applyTheme();
+    const now = getSimulatedNow();
+    const restInfo = computeRestCountdown(now);
+    const punchInfo = evaluatePunchAlert(now, restInfo.todayShift);
+
+    document.getElementById("statusBarTime").textContent = simTimeHM;
+    document.getElementById("lockClockLine").textContent = simTimeHM;
+    document.getElementById("lockDateLine").textContent = formatMDWeekday(now);
+    document.getElementById("lockWidgetText").textContent = !restInfo.hasSchedule
+      ? "暂未导入排班"
+      : (restInfo.days === 0 ? "今天休息 · 尽情充电" : `再上 ${restInfo.days} 天休息 · 今日 ${restInfo.todayShift ? restInfo.todayShift.name : '待排'}`);
+
+    // Header actions
+    const actionsEl = document.getElementById("headerActions");
+    if (activeTab === "home") {
+      actionsEl.innerHTML = `
+        <button data-action="open-theme-sheet" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--accent)">配色</button>
+        <button data-action="open-metro-sheet" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--ink)">换站</button>
+        <button data-action="open-layout-sheet" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--ink)">布局</button>
+      `;
+    } else if (activeTab === "schedule") {
+      actionsEl.innerHTML = `
+        <button data-action="open-import-sheet" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--accent)">导入排班</button>
+        <button data-action="open-sched-manage" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--ink)">管理</button>
+      `;
+    } else if (activeTab === "exam") {
+      actionsEl.innerHTML = `
+        <button data-action="open-theme-sheet" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--ink)">配色</button>
+        <button data-action="open-add-study" class="px-3 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--accent)">+ 添任务</button>
+      `;
+    } else {
+      actionsEl.innerHTML = `
+        <button data-action="open-theme-sheet" class="px-2.5 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--ink)">配色</button>
+        <button data-action="${journalSegment === 'calendar' ? 'open-add-countdown' : 'open-add-wish'}" class="px-3 py-1.5 rounded-full liquid-glass text-xs font-bold" style="color:var(--accent)">+ 记手帐</button>
+      `;
+    }
+
+    renderPinnedRestBar(now, restInfo);
+
+    const scroll = document.getElementById("mainContentScroll");
+    if (activeTab === "home") scroll.innerHTML = renderHome(now, restInfo);
+    else if (activeTab === "exam") scroll.innerHTML = renderExamPage(now);
+    else if (activeTab === "schedule") scroll.innerHTML = renderSchedulePage(now);
+    else scroll.innerHTML = renderJournalPage(now);
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      const isAct = btn.dataset.tab === activeTab;
+      btn.style.background = isAct ? "var(--accent-fill)" : "transparent";
+      btn.style.color = isAct ? "var(--on-accent)" : "var(--ink-2)";
+    });
+
+    document.querySelectorAll(".sim-btn").forEach(b => {
+      const active = b.dataset.sim === simTimeHM;
+      b.style.background = active ? "var(--accent-fill)" : "var(--raised)";
+      b.style.color = active ? "var(--on-accent)" : "var(--ink-2)";
+    });
+
+    if (restInfo.todayShift && !restInfo.todayShift.isRest) {
+      const isClockIn = simTimeHM.startsWith("08") || (punchInfo.isClockIn && !simTimeHM.startsWith("17"));
+      const targetHM = isClockIn ? restInfo.todayShift.start : restInfo.todayShift.end;
+      document.getElementById("lockBannerTitle").textContent = `${isClockIn ? '上班打卡' : '下班签退'} · ${restInfo.todayShift.name}`;
+      document.getElementById("lockBannerTarget").textContent = targetHM;
+      document.getElementById("lockNotifBody").textContent = `距离 ${targetHM} ${isClockIn ? '上班' : '下班'}只剩 5 分钟，记得打卡哦！`;
+      document.getElementById("lockBannerCountdown").textContent = `04:${String(simSecondsOffset % 60).padStart(2, "0")}`;
+    }
+
+    const modal = document.getElementById("punchAlertModal");
+    if (punchInfo.activeAlert && punchModalDismissedFor !== `${dateKey(now)}-${simTimeHM}`) {
+      modal.classList.remove("hidden");
+      document.getElementById("modalPunchHeadline").textContent = punchInfo.activeAlert.isClockIn ? "快去上班打卡！" : "准备下班签退！";
+      document.getElementById("modalPunchSub").textContent = `${punchInfo.activeAlert.shift.name} · 计划时间 ${punchInfo.activeAlert.targetHM}`;
+      const mm = String(Math.floor(punchInfo.activeAlert.remainSecs / 60)).padStart(2, "0");
+      const ss = String(punchInfo.activeAlert.remainSecs % 60).padStart(2, "0");
+      document.getElementById("modalPunchCountdown").textContent = `${mm}:${ss}`;
+    } else if (!punchInfo.activeAlert && !modal.dataset.manualTest) {
+      modal.classList.add("hidden");
+    }
+  }
+
+  // ===== 抽屉系统 =====
+  const sheetBackdrop = document.getElementById("sheetBackdrop");
+  const sheetTitle = document.getElementById("sheetTitle");
+  const sheetBody = document.getElementById("sheetBody");
+
+  function openSheet(title, html) {
+    sheetTitle.textContent = title;
+    sheetBody.innerHTML = html;
+    sheetBackdrop.classList.remove("hidden");
+  }
+  function closeSheet() { sheetBackdrop.classList.add("hidden"); }
+  document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+
+  function openThemeSheet() {
+    openSheet("外观与极简主题配色", `
+      <div class="space-y-4 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-2xl lin-card">
+          <span class="text-xs font-bold" style="color:var(--ink)">深色夜间模式</span>
+          <input id="sheetDarkToggle" type="checkbox" ${state.darkMode ? "checked" : ""} class="w-4 h-4 accent-[var(--accent-fill)]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          ${Object.entries(THEMES).map(([k, th]) => {
+            const sel = state.themeKey === k;
+            return `
+              <button data-sheet-theme="${k}" class="p-3 rounded-2xl text-left border transition-all"
+                      style="background:var(--card); border-color:${sel ? 'var(--accent)' : 'var(--hairline)'}; border-width:${sel ? '2px' : '1px'};">
+                <div class="flex items-center justify-between">
+                  <span class="w-5 h-5 rounded-full" style="background:${th.swatch}"></span>
+                  ${sel ? `<span class="text-xs font-bold" style="color:var(--accent)">使用中</span>` : ""}
+                </div>
+                <div class="text-sm font-bold mt-2" style="color:var(--ink)">${th.name}</div>
+                <div class="text-[11px]" style="color:var(--ink-3)">${th.sub}</div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `);
+    document.getElementById("sheetDarkToggle").addEventListener("change", e => {
+      state.darkMode = e.target.checked;
+      saveState();
+      render();
+    });
+    sheetBody.querySelectorAll("[data-sheet-theme]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.themeKey = btn.dataset.sheetTheme;
+        saveState();
+        render();
+        openThemeSheet();
+      });
+    });
+  }
+
+  function openImportSheet() {
+    const mon = startOfMondayWeek(parseDateKey(selectedScheduleDate));
+    let draftRows = [];
+    let currentWeekMonday = dateKey(mon);
+
+    const drawPreview = (statusText = "") => {
+      const statusEl = document.getElementById("impStatus");
+      if (statusEl && statusText) statusEl.textContent = statusText;
+      const box = document.getElementById("impPreviewBox");
+      if (!box) return;
+      if (!draftRows.length) { box.innerHTML = ""; return; }
+
+      const persons = Array.from(new Set(draftRows.map(d => d.personName)));
+      const dates = Array.from(new Set(draftRows.map(d => d.dateKey))).sort();
+
+      box.innerHTML = `
+        <div class="text-xs font-bold mt-2 mb-1.5" style="color:var(--ink)">解析预览（${persons.length} 人 · ${draftRows.length} 条 · 点格可改）</div>
+        <div class="overflow-x-auto rounded-xl border" style="background:var(--card); border-color:var(--hairline)">
+          <table class="w-full text-[11px] border-collapse">
+            <thead>
+              <tr style="background:var(--raised); color:var(--ink-2)">
+                <th class="p-2 text-left whitespace-nowrap">姓名</th>
+                ${dates.map(dk => `<th class="p-2 text-center whitespace-nowrap tabular-nums">${dk.slice(5)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${persons.map(p => {
+                const isMe = p === state.myStaffName || p.includes(state.myStaffName);
+                return `
+                  <tr style="border-top:1px solid var(--hairline); background:${isMe ? 'var(--raised)' : 'transparent'};">
+                    <td class="p-2 font-bold whitespace-nowrap" style="color:${isMe ? 'var(--accent)' : 'var(--ink)'}">${p}${isMe ? ' (我)' : ''}</td>
+                    ${dates.map(dk => {
+                      const idx = draftRows.findIndex(d => d.personName === p && d.dateKey === dk);
+                      if (idx < 0) return `<td class="p-2 text-center">-</td>`;
+                      const dr = draftRows[idx];
+                      return `
+                        <td class="p-1 text-center">
+                          <select data-draft-idx="${idx}" class="px-1.5 py-1 rounded text-[11px] font-semibold border" style="background:var(--card); border-color:var(--hairline); color:var(--ink);">
+                            ${state.shifts.map(s => `<option value="${s.id}" ${s.id === dr.shiftId ? 'selected' : ''}>${s.name}</option>`).join("")}
+                            ${!dr.shiftId ? `<option value="" selected>${dr.rawLabel}</option>` : ""}
+                          </select>
+                        </td>
+                      `;
+                    }).join("")}
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+        <button id="commitImportBtn" class="w-full py-3 rounded-2xl text-sm font-bold mt-3" style="background:var(--accent-fill); color:var(--on-accent)">确认导入本周排班</button>
+      `;
+
+      box.querySelectorAll("[data-draft-idx]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const i = Number(sel.dataset.draftIdx);
+          draftRows[i].shiftId = sel.value || null;
+          const s = state.shifts.find(x => x.id === sel.value);
+          if (s) draftRows[i].rawLabel = s.name;
+        });
+      });
+
+      document.getElementById("commitImportBtn").addEventListener("click", () => {
+        const targetDates = mondayToSundayDates(parseDateKey(currentWeekMonday));
+        for (const d of targetDates) delete state.schedule[dateKey(d)];
+
+        for (const dr of draftRows) {
+          let col = state.colleagues.find(c => dr.personName === state.myStaffName || dr.personName.includes(state.myStaffName) ? c.isMe : c.name === dr.personName);
+          if (!col) {
+            col = { id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: dr.personName, role: "排班导入", isMe: false };
+            state.colleagues.push(col);
+          }
+          let sid = dr.shiftId;
+          if (!sid) {
+            const newS = { id: "s_" + Date.now(), name: dr.rawLabel || "白班", code: (dr.rawLabel || "班").slice(0, 1), start: "08:30", end: "17:30", color: "#00A884", isRest: false, requiresReport: dr.rawLabel.includes("会员") || dr.rawLabel.includes("跟诊") };
+            state.shifts.push(newS);
+            sid = newS.id;
+          }
+          state.schedule[dr.dateKey] = state.schedule[dr.dateKey] || {};
+          state.schedule[dr.dateKey][col.id] = sid;
+        }
+        saveState();
+        selectedScheduleDate = currentWeekMonday;
+        closeSheet();
+        render();
+      });
+    };
+
+    const runTextParse = (txt, methodLabel = "Kyle Desk 网格解析") => {
+      const res = parseTableTextWithKyleAlgo(txt, state.shifts, parseDateKey(currentWeekMonday));
+      if (res.detectedWeekStart) {
+        currentWeekMonday = dateKey(res.detectedWeekStart);
+        const wInput = document.getElementById("impWeekInput");
+        if (wInput) wInput.value = currentWeekMonday;
+      }
+      draftRows = res.drafts;
+      if (!draftRows.length) {
+        drawPreview("未识别到有效班次行，请检查表头与姓名列。");
+      } else {
+        const pCount = new Set(draftRows.map(d => d.personName)).size;
+        drawPreview(`${methodLabel} · 成功解析 ${pCount} 人共 ${draftRows.length} 条`);
+      }
+    };
+
+    const sampleDays = mondayToSundayDates(mon);
+    const sampleCSV = [
+      ["序号", "姓名", ...sampleDays.map((d, i) => `${["周一","周二","周三","周四","周五","周六","周日"][i]} ${d.getMonth() + 1}/${d.getDate()}`)].join(", "),
+      `1, ${state.myStaffName}, 会员班, 跟诊班, 白班, 休, 会员班, 早班, 休`,
+      "2, 苏苏, 白班, 早班, 休, 跟诊班, 会员班, 白班, 休",
+      "3, 小雅, 跟诊班, 休, 会员班, 白班, 早班, 跟诊班, 休",
+      "4, 陈护士, 早班, 会员班, 白班, 跟诊班, , 晚班, 白班",
+      "合计, 4人, 4, 3, 3, 3, 3, 4, 1"
+    ].join("\n");
+
+    openSheet("导入排班（Kyle Desk 算法）", `
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1" style="color:var(--ink-2)">我的姓名（匹配置顶）</label>
+            <input id="impMyName" value="${state.myStaffName}" class="w-full p-2 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1" style="color:var(--ink-2)">目标周（周一）</label>
+            <input id="impWeekInput" type="date" value="${currentWeekMonday}" class="w-full p-2 rounded-xl border font-semibold tabular-nums" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          </div>
+        </div>
+
+        <div class="lin-card p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold" style="color:var(--ink)">上传排班表图片</span>
+            <span class="text-[10px]" style="color:var(--ink-3)">真机端调用 Apple Vision OCR</span>
+          </div>
+          <input id="impPhotoInput" type="file" accept="image/*" class="block w-full text-xs" style="color:var(--ink-2)" />
+          <div id="impImgPreviewWrap" class="hidden space-y-2 pt-1">
+            <img id="impImgPreview" alt="上传排班预览" class="w-full max-h-36 object-contain rounded-xl border" style="border-color:var(--hairline)" />
+            <div class="text-[11px]" style="color:var(--accent)">图片已加载！网页端受沙箱限制无原生 Vision 引擎，已触发二维网格演示识别并供下方校验微调：</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold" style="color:var(--ink)">或粘贴微信 / Excel 排班文本</span>
+            <button id="impFillSampleBtn" class="font-bold" style="color:var(--accent)">填入示范排班表</button>
+          </div>
+          <textarea id="impTextArea" rows="4" placeholder="支持制表符、逗号、空格及跨列空休格..." class="w-full p-2.5 rounded-xl border font-mono text-[11px]" style="background:var(--card); border-color:var(--hairline); color:var(--ink)"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <button id="impParseTextBtn" class="px-4 py-2 rounded-xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">解析排班表</button>
+            <span id="impStatus" class="text-[11px] font-semibold" style="color:var(--accent)"></span>
+          </div>
+        </div>
+
+        <div id="impPreviewBox"></div>
+      </div>
+    `);
+
+    document.getElementById("impMyName").addEventListener("input", e => {
+      const v = e.target.value.trim();
+      if (v) {
+        state.myStaffName = v;
+        const me = state.colleagues.find(c => c.isMe);
+        if (me) me.name = v;
+        saveState();
+      }
+    });
+
+    document.getElementById("impWeekInput").addEventListener("change", e => {
+      if (e.target.value) {
+        currentWeekMonday = dateKey(startOfMondayWeek(parseDateKey(e.target.value)));
+        e.target.value = currentWeekMonday;
+      }
+    });
+
+    document.getElementById("impFillSampleBtn").addEventListener("click", () => {
+      document.getElementById("impTextArea").value = sampleCSV;
+      runTextParse(sampleCSV, "二维表格解析");
+    });
+
+    document.getElementById("impParseTextBtn").addEventListener("click", () => {
+      runTextParse(document.getElementById("impTextArea").value, "文本网格解析");
+    });
+
+    document.getElementById("impPhotoInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wrap = document.getElementById("impImgPreviewWrap");
+        const img = document.getElementById("impImgPreview");
+        img.src = ev.target.result;
+        wrap.classList.remove("hidden");
+        document.getElementById("impTextArea").value = sampleCSV;
+        runTextParse(sampleCSV, "图片二维网格识别（预览模拟）");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openSchedManageSheet() {
+    const selObj = parseDateKey(selectedScheduleDate);
+    const wk = mondayToSundayDates(selObj);
+    const wkStr = `${wk[0].getMonth() + 1}月${wk[0].getDate()}日 - ${wk[6].getMonth() + 1}月${wk[6].getDate()}日`;
+
+    openSheet("排班管理", `
+      <div class="space-y-2.5 text-sm">
+        <button id="mgrEditShiftsBtn" class="w-full p-3.5 rounded-2xl lin-card text-left flex items-center justify-between">
+          <div>
+            <div class="font-bold" style="color:var(--ink)">更改各班次及上班时间</div>
+            <div class="text-xs mt-0.5" style="color:var(--ink-3)">自定义会员/跟诊/早/白/晚班时间与发报表规则</div>
+          </div>
+          <span style="color:var(--accent)">›</span>
+        </button>
+
+        <button id="mgrDeleteWeekBtn" class="w-full p-3.5 rounded-2xl lin-card text-left flex items-center justify-between" style="border-color:rgba(220,38,38,0.28)">
+          <div>
+            <div class="font-bold text-[#DC2626]">删除本周排班数据</div>
+            <div class="text-xs mt-0.5" style="color:var(--ink-3)">清空 ${wkStr}（周一至周日）的所有班次记录</div>
+          </div>
+          <span class="text-xs font-bold text-[#DC2626]">删除</span>
+        </button>
+
+        <button id="mgrDeleteAllBtn" class="w-full p-3.5 rounded-2xl lin-card text-left flex items-center justify-between" style="border-color:rgba(220,38,38,0.38)">
+          <div>
+            <div class="font-bold text-[#DC2626]">删除全部排班数据</div>
+            <div class="text-xs mt-0.5" style="color:var(--ink-3)">清空所有日期的排班，方便重新从图片导入</div>
+          </div>
+          <span class="text-xs font-bold text-[#DC2626]">清空</span>
+        </button>
+      </div>
+    `);
+
+    document.getElementById("mgrEditShiftsBtn").addEventListener("click", openShiftEditorSheet);
+    document.getElementById("mgrDeleteWeekBtn").addEventListener("click", () => {
+      openSheet("确认删除本周排班？", `
+        <div class="space-y-3 text-sm">
+          <p class="text-xs" style="color:var(--ink-2)">将删除 <strong>${wkStr}</strong>（周一至周日）的全部人员排班数据，班次模板保留。</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="cancelDelBtn" class="py-2.5 rounded-xl lin-card font-bold" style="color:var(--ink)">取消</button>
+            <button id="confirmDelWkBtn" class="py-2.5 rounded-xl bg-[#DC2626] text-white font-bold">确认删除本周</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancelDelBtn").addEventListener("click", closeSheet);
+      document.getElementById("confirmDelWkBtn").addEventListener("click", () => {
+        for (const d of wk) delete state.schedule[dateKey(d)];
+        saveState();
+        closeSheet();
+        render();
+      });
+    });
+
+    document.getElementById("mgrDeleteAllBtn").addEventListener("click", () => {
+      openSheet("确认清空全部排班数据？", `
+        <div class="space-y-3 text-sm">
+          <p class="text-xs" style="color:var(--ink-2)">确定删除所有日期的排班记录吗？清空后可在排班页通过图片或表格重新导入。</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="cancelDelAllBtn" class="py-2.5 rounded-xl lin-card font-bold" style="color:var(--ink)">取消</button>
+            <button id="confirmDelAllBtn" class="py-2.5 rounded-xl bg-[#DC2626] text-white font-bold">全部清空</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancelDelAllBtn").addEventListener("click", closeSheet);
+      document.getElementById("confirmDelAllBtn").addEventListener("click", () => {
+        state.schedule = {};
+        saveState();
+        closeSheet();
+        render();
+      });
+    });
+  }
+
+  function openMetroSheet() {
+    const curLine = KUNMING_METRO_LINES.find(l => l.id === state.metro.lineId) || KUNMING_METRO_LINES[0];
+    openSheet("昆明地铁通勤设置", `
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold mb-1" style="color:var(--ink-2)">选择昆明地铁线路</label>
+          <select id="mLine" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)">
+            ${KUNMING_METRO_LINES.map(l => `<option value="${l.id}" ${l.id === curLine.id ? 'selected' : ''}>${l.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color:var(--ink-2)">出发站（家附近）</label>
+            <select id="mHome" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)">
+              ${curLine.stations.map(st => `<option value="${st}" ${st === state.metro.homeStation ? 'selected' : ''}>${st}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color:var(--ink-2)">目的站（公司附近）</label>
+            <select id="mWork" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)">
+              ${curLine.stations.map(st => `<option value="${st}" ${st === state.metro.workStation ? 'selected' : ''}>${st}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color:var(--ink-2)">步行到地铁口（分钟）</label>
+            <input id="mWalk" type="number" min="1" max="30" value="${state.metro.walkMinutes}" class="w-full p-2.5 rounded-xl border font-semibold tabular-nums" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color:var(--ink-2)">时刻微调（±5分）</label>
+            <input id="mOffset" type="number" min="-5" max="5" value="${state.metro.calibrationOffset}" class="w-full p-2.5 rounded-xl border font-semibold tabular-nums" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          </div>
+        </div>
+        <button id="saveMetroBtn" class="w-full py-3 rounded-2xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">保存通勤路线</button>
+      </div>
+    `);
+
+    const mLine = document.getElementById("mLine");
+    const mHome = document.getElementById("mHome");
+    const mWork = document.getElementById("mWork");
+    mLine.addEventListener("change", () => {
+      const line = KUNMING_METRO_LINES.find(l => l.id === mLine.value) || KUNMING_METRO_LINES[0];
+      const opts = line.stations.map(st => `<option value="${st}">${st}</option>`).join("");
+      mHome.innerHTML = opts;
+      mWork.innerHTML = opts;
+      if (line.stations.length > 1) mWork.value = line.stations[line.stations.length - 1];
+    });
+
+    document.getElementById("saveMetroBtn").addEventListener("click", () => {
+      state.metro.lineId = mLine.value;
+      state.metro.homeStation = mHome.value;
+      state.metro.workStation = mWork.value;
+      state.metro.walkMinutes = Math.max(1, Number(document.getElementById("mWalk").value) || 5);
+      state.metro.calibrationOffset = Number(document.getElementById("mOffset").value) || 0;
+      saveState();
+      closeSheet();
+      render();
+    });
+  }
+
+  function openLayoutSheet() {
+    const names = { task: "今日班次任务（发报表 / 录工作表）", punch: "上下班打卡提醒状态", metro: "昆明地铁通勤播报", weather: "日期、天气与穿衣推荐" };
+    const drawList = () => {
+      openSheet("手动调整首页模块顺序", `
+        <div class="p-3 rounded-xl lin-raised text-xs font-bold" style="color:var(--accent)">
+          顶部常驻：「再上几天就休息」固定在最上方；上班前半小时「地铁播报」会自动临时置顶。
+        </div>
+        <div class="space-y-2 mt-2">
+          ${state.homeOrder.map((key, idx) => `
+            <div class="p-3 rounded-xl lin-card flex items-center justify-between gap-2">
+              <span class="text-sm font-bold" style="color:var(--ink)">${names[key]}</span>
+              <div class="flex items-center gap-1">
+                <button data-move="-1" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg lin-raised text-xs font-bold disabled:opacity-30" style="color:var(--ink)">上移</button>
+                <button data-move="1" data-idx="${idx}" ${idx === state.homeOrder.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg lin-raised text-xs font-bold disabled:opacity-30" style="color:var(--ink)">下移</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <button id="doneLayoutBtn" class="w-full py-3 rounded-2xl font-bold mt-2" style="background:var(--accent-fill); color:var(--on-accent)">完成</button>
+      `);
+      sheetBody.querySelectorAll("[data-move]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.idx);
+          const dir = Number(btn.dataset.move);
+          const t = i + dir;
+          if (t < 0 || t >= state.homeOrder.length) return;
+          [state.homeOrder[i], state.homeOrder[t]] = [state.homeOrder[t], state.homeOrder[i]];
+          saveState();
+          render();
+          drawList();
+        });
+      });
+      document.getElementById("doneLayoutBtn").addEventListener("click", closeSheet);
+    };
+    drawList();
+  }
+
+  function openPickShiftSheet(cid, dk) {
+    const person = state.colleagues.find(c => c.id === cid);
+    const current = getShiftFor(cid, dk);
+    openSheet(`更改 ${person ? person.name : ''} 在 ${dk} 的班次`, `
+      <div class="space-y-2">
+        ${state.shifts.map(s => `
+          <button data-pick-sid="${s.id}" class="w-full p-3 rounded-xl lin-card flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl text-white font-black text-sm flex items-center justify-center" style="background:${s.color}">${s.code}</span>
+              <div class="text-left">
+                <div class="text-sm font-bold" style="color:var(--ink)">${s.name}</div>
+                <div class="text-xs tabular-nums" style="color:var(--ink-3)">${s.isRest ? '全天休息' : `${s.start} - ${s.end}`}</div>
+              </div>
+            </div>
+            ${current && current.id === s.id ? `<span class="text-xs font-extrabold" style="color:var(--accent)">当前</span>` : ''}
+          </button>
+        `).join("")}
+      </div>
+    `);
+    sheetBody.querySelectorAll("[data-pick-sid]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.schedule[dk] = state.schedule[dk] || {};
+        state.schedule[dk][cid] = btn.dataset.pickSid;
+        saveState();
+        closeSheet();
+        render();
+      });
+    });
+  }
+
+  function openShiftEditorSheet() {
+    openSheet("更改各班次及上班时间", `
+      <div class="space-y-2.5">
+        ${state.shifts.map((s, idx) => `
+          <div class="p-3 rounded-xl lin-card space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg text-white text-xs font-black flex items-center justify-center" style="background:${s.color}">${s.code}</span>
+                <input data-shift-idx="${idx}" data-field="name" value="${s.name}" class="text-sm font-bold bg-transparent border-b border-dashed w-24 focus:outline-none" style="color:var(--ink); border-color:var(--hairline)" />
+              </div>
+              <label class="flex items-center gap-1 text-xs font-semibold" style="color:var(--ink-2)">
+                <input type="checkbox" data-shift-idx="${idx}" data-field="requiresReport" ${s.requiresReport ? 'checked' : ''} ${s.isRest ? 'disabled' : ''} class="accent-[var(--accent-fill)]" />
+                发报表班次
+              </label>
+            </div>
+            ${s.isRest ? `<div class="text-xs font-semibold" style="color:var(--accent)">休息日（计入顶部「再上几天休息」）</div>` : `
+              <div class="grid grid-cols-2 gap-2 text-xs" style="color:var(--ink-2)">
+                <div>上班 <input type="time" data-shift-idx="${idx}" data-field="start" value="${s.start}" class="ml-1 p-1 rounded-lg border tabular-nums font-bold" style="background:var(--raised); border-color:var(--hairline); color:var(--ink)" /></div>
+                <div>下班 <input type="time" data-shift-idx="${idx}" data-field="end" value="${s.end}" class="ml-1 p-1 rounded-lg border tabular-nums font-bold" style="background:var(--raised); border-color:var(--hairline); color:var(--ink)" /></div>
+              </div>
+            `}
+          </div>
+        `).join("")}
+        <button id="saveShiftsBtn" class="w-full py-3 rounded-2xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">保存全部班次时间</button>
+      </div>
+    `);
+
+    document.getElementById("saveShiftsBtn").addEventListener("click", () => {
+      sheetBody.querySelectorAll("[data-shift-idx]").forEach(el => {
+        const i = Number(el.dataset.shiftIdx);
+        const f = el.dataset.field;
+        if (f === "requiresReport") state.shifts[i].requiresReport = el.checked;
+        else {
+          state.shifts[i][f] = el.value;
+          if (f === "name" && el.value.trim()) state.shifts[i].code = el.value.trim().slice(0, 1);
+        }
+      });
+      saveState();
+      closeSheet();
+      render();
+    });
+  }
+
+  // ===== 事件委派 =====
+  document.addEventListener("click", e => {
+    const themeBtn = e.target.closest("[data-pick-theme]");
+    if (themeBtn) {
+      state.themeKey = themeBtn.dataset.pickTheme;
+      saveState();
+      render();
+      return;
+    }
+
+    const tabBtn = e.target.closest(".tab-btn");
+    if (tabBtn) { activeTab = tabBtn.dataset.tab; render(); return; }
+
+    const simBtn = e.target.closest(".sim-btn");
+    if (simBtn) {
+      simTimeHM = simBtn.dataset.sim;
+      simSecondsOffset = 48;
+      punchModalDismissedFor = null;
+      document.getElementById("punchAlertModal").dataset.manualTest = "";
+      document.getElementById("simTimeBadge").textContent = simBtn.textContent.trim().split(" ")[0] + " 模拟";
+      activeTab = "home";
+      render();
+      return;
+    }
+
+    const actEl = e.target.closest("[data-action]");
+    if (!actEl) return;
+    const action = actEl.dataset.action;
+
+    if (action === "go-schedule-tab") { activeTab = "schedule"; render(); }
+    else if (action === "open-theme-sheet") { openThemeSheet(); }
+    else if (action === "open-import-sheet") { openImportSheet(); }
+    else if (action === "open-sched-manage") { openSchedManageSheet(); }
+    else if (action === "sched-prev-week") { selectedScheduleDate = dateKey(addDays(parseDateKey(selectedScheduleDate), -7)); render(); }
+    else if (action === "sched-next-week") { selectedScheduleDate = dateKey(addDays(parseDateKey(selectedScheduleDate), 7)); render(); }
+    else if (action === "sched-this-week") { selectedScheduleDate = dateKey(getSimulatedNow()); render(); }
+    else if (action === "complete-daily-task") {
+      const dk = dateKey(getSimulatedNow());
+      if (!state.completedTaskDates.includes(dk)) state.completedTaskDates.push(dk);
+      saveState(); render();
+    } else if (action === "quick-punch") {
+      const dk = dateKey(getSimulatedNow());
+      if (actEl.dataset.in === "true") state.completedPunchInDates.push(dk);
+      else state.completedPunchOutDates.push(dk);
+      saveState(); render();
+    } else if (action === "test-punch-alert") {
+      const modal = document.getElementById("punchAlertModal");
+      modal.dataset.manualTest = "1";
+      modal.classList.remove("hidden");
+      const todayShift = computeRestCountdown(getSimulatedNow()).todayShift;
+      document.getElementById("modalPunchHeadline").textContent = "快去上班打卡！";
+      document.getElementById("modalPunchSub").textContent = `${todayShift ? todayShift.name : '会员班'} · 计划时间 ${todayShift ? todayShift.start : '08:30'}`;
+      document.getElementById("modalPunchCountdown").textContent = "04:55";
+    } else if (action === "open-metro-sheet") { openMetroSheet(); }
+    else if (action === "open-layout-sheet") { openLayoutSheet(); }
+    else if (action === "refresh-weather") { fetchKunmingWeather(); }
+    else if (action === "filter-study") { studyFilter = actEl.dataset.sub; render(); }
+    else if (action === "toggle-study") {
+      const t = state.studyTasks.find(x => x.id === actEl.dataset.id);
+      if (t) t.done = !t.done;
+      saveState(); render();
+    } else if (action === "delete-study") {
+      state.studyTasks = state.studyTasks.filter(x => x.id !== actEl.dataset.id);
+      saveState(); render();
+    } else if (action === "reset-study-day") {
+      state.studyTasks.forEach(t => { t.done = false; });
+      state.exam.streakDays += 1;
+      saveState(); render();
+    } else if (action === "edit-exam-date") {
+      openSheet("修改护考倒计时", `
+        <div class="space-y-3 text-sm">
+          <input id="exTitle" value="${state.exam.title}" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <input id="exDate" type="date" value="${state.exam.date}" class="w-full p-2.5 rounded-xl border font-semibold tabular-nums" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <button id="saveExamBtn" class="w-full py-3 rounded-2xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">保存考试目标</button>
+        </div>
+      `);
+      document.getElementById("saveExamBtn").addEventListener("click", () => {
+        state.exam.title = document.getElementById("exTitle").value.trim() || "护士执业资格考试";
+        state.exam.date = document.getElementById("exDate").value || "2027-04-24";
+        saveState(); closeSheet(); render();
+      });
+    } else if (action === "open-add-study") {
+      openSheet("新增每日学习任务", `
+        <div class="space-y-3 text-sm">
+          <input id="stTitle" placeholder="任务内容（如：儿科高频考点精练）" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <select id="stSub" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)">
+            <option>专业实务</option><option>实践能力</option><option>错题复盘</option><option>真题模考</option>
+          </select>
+          <input id="stHint" value="30 题" placeholder="目标量" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <button id="saveStBtn" class="w-full py-3 rounded-2xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">添加到学习清单</button>
+        </div>
+      `);
+      document.getElementById("saveStBtn").addEventListener("click", () => {
+        const title = document.getElementById("stTitle").value.trim();
+        if (!title) return;
+        state.studyTasks.unshift({ id: "st" + Date.now(), title, subject: document.getElementById("stSub").value, hint: document.getElementById("stHint").value.trim() || "30 分钟", done: false });
+        saveState(); closeSheet(); render();
+      });
+    } else if (action === "select-sched-date") { selectedScheduleDate = actEl.dataset.date; render(); }
+    else if (action === "pick-shift") { openPickShiftSheet(actEl.dataset.cid, actEl.dataset.date); }
+    else if (action === "switch-journal") { journalSegment = actEl.dataset.seg; render(); }
+    else if (action === "cal-prev") { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1); render(); }
+    else if (action === "cal-next") { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1); render(); }
+    else if (action === "cal-today") { const now = getSimulatedNow(); calendarCursor = new Date(now.getFullYear(), now.getMonth(), 1); selectedCalendarDate = dateKey(now); render(); }
+    else if (action === "select-cal-date") { selectedCalendarDate = actEl.dataset.date; render(); }
+    else if (action === "open-add-countdown") {
+      openSheet("添加生日或重要倒计时", `
+        <div class="space-y-3 text-sm">
+          <input id="cdTitle" placeholder="标题（如：妈妈生日 / 毕业旅行）" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="cdCat" class="p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)">
+              <option>生日</option><option>纪念日</option><option>出行</option><option>考试</option><option>其他</option>
+            </select>
+            <input id="cdDate" type="date" value="${selectedCalendarDate}" class="p-2.5 rounded-xl border font-semibold tabular-nums" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold" style="color:var(--ink-2)">
+            <input id="cdYearly" type="checkbox" checked class="accent-[var(--accent-fill)]" /> 每年自动循环倒计时
+          </label>
+          <input id="cdNote" placeholder="备注（可选）" class="w-full p-2.5 rounded-xl border" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <button id="saveCdBtn" class="w-full py-3 rounded-2xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">保存倒计时</button>
+        </div>
+      `);
+      document.getElementById("saveCdBtn").addEventListener("click", () => {
+        const title = document.getElementById("cdTitle").value.trim();
+        if (!title) return;
+        state.countdowns.push({ id: "cd" + Date.now(), title, category: document.getElementById("cdCat").value, date: document.getElementById("cdDate").value || selectedCalendarDate, yearly: document.getElementById("cdYearly").checked, note: document.getElementById("cdNote").value.trim() });
+        saveState(); closeSheet(); render();
+      });
+    } else if (action === "delete-countdown") {
+      state.countdowns = state.countdowns.filter(c => c.id !== actEl.dataset.id);
+      saveState(); render();
+    } else if (action === "filter-wish") { wishFilter = actEl.dataset.kind; render(); }
+    else if (action === "toggle-wish") {
+      const w = state.wishes.find(x => x.id === actEl.dataset.id);
+      if (w) w.done = !w.done;
+      saveState(); render();
+    } else if (action === "delete-wish") {
+      state.wishes = state.wishes.filter(x => x.id !== actEl.dataset.id);
+      saveState(); render();
+    } else if (action === "open-add-wish") {
+      openSheet("记下新心愿", `
+        <div class="space-y-3 text-sm">
+          <select id="wKind" class="w-full p-2.5 rounded-xl border font-bold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)">
+            <option value="toBuy">想买的东西</option>
+            <option value="toVisit">想去以及想玩的地方</option>
+          </select>
+          <input id="wTitle" placeholder="名称（如：拍立得 / 西双版纳星光夜市）" class="w-full p-2.5 rounded-xl border font-semibold" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="wTag" placeholder="标签（如：好物/旅行）" class="p-2.5 rounded-xl border" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+            <input id="wMeta" placeholder="预算或城市地点" class="p-2.5 rounded-xl border" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          </div>
+          <input id="wNote" placeholder="小备注（可选）" class="w-full p-2.5 rounded-xl border" style="background:var(--card); border-color:var(--hairline); color:var(--ink)" />
+          <button id="saveWishBtn" class="w-full py-3 rounded-2xl font-bold" style="background:var(--accent-fill); color:var(--on-accent)">放进心愿清单</button>
+        </div>
+      `);
+      document.getElementById("saveWishBtn").addEventListener("click", () => {
+        const title = document.getElementById("wTitle").value.trim();
+        if (!title) return;
+        const kind = document.getElementById("wKind").value;
+        state.wishes.unshift({ id: "w" + Date.now(), title, kind, tag: document.getElementById("wTag").value.trim() || (kind === "toBuy" ? "想买" : "想去"), meta: document.getElementById("wMeta").value.trim(), note: document.getElementById("wNote").value.trim(), done: false });
+        saveState(); closeSheet(); render();
+      });
+    }
+  });
+
+  document.addEventListener("change", e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.action === "toggle-punch-switch") {
+      state.punchReminderEnabled = el.checked;
+      saveState(); render();
+    }
+  });
+
+  document.getElementById("toggleDarkBtn").addEventListener("click", () => {
+    state.darkMode = !state.darkMode;
+    saveState(); render();
+  });
+
+  document.getElementById("modalConfirmPunchBtn").addEventListener("click", () => {
+    const modal = document.getElementById("punchAlertModal");
+    const dk = dateKey(getSimulatedNow());
+    if (simTimeHM.startsWith("17")) state.completedPunchOutDates.push(dk);
+    else state.completedPunchInDates.push(dk);
+    modal.dataset.manualTest = "";
+    modal.classList.add("hidden");
+    saveState(); render();
+  });
+
+  document.getElementById("modalSnoozeBtn").addEventListener("click", () => {
+    const modal = document.getElementById("punchAlertModal");
+    modal.dataset.manualTest = "";
+    punchModalDismissedFor = `${dateKey(getSimulatedNow())}-${simTimeHM}`;
+    modal.classList.add("hidden");
+  });
+
+  document.getElementById("toggleLockScreenBtn").addEventListener("click", () => {
+    lockScreenOpen = !lockScreenOpen;
+    document.getElementById("lockScreenOverlay").classList.toggle("hidden", !lockScreenOpen);
+    render();
+  });
+
+  document.getElementById("exitLockScreenBtn").addEventListener("click", () => {
+    lockScreenOpen = false;
+    document.getElementById("lockScreenOverlay").classList.add("hidden");
+  });
+
+  document.getElementById("lockConfirmPunchBtn").addEventListener("click", () => {
+    const dk = dateKey(getSimulatedNow());
+    if (simTimeHM.startsWith("17")) state.completedPunchOutDates.push(dk);
+    else state.completedPunchInDates.push(dk);
+    saveState();
+    document.getElementById("lockBannerTitle").textContent = "今日打卡已完成";
+    document.getElementById("lockBannerCountdown").textContent = "已确认";
+    setTimeout(() => {
+      lockScreenOpen = false;
+      document.getElementById("lockScreenOverlay").classList.add("hidden");
+      render();
+    }, 650);
+  });
+
+  document.getElementById("resetDemoBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = makeSeedState();
+    simTimeHM = "10:30";
+    punchModalDismissedFor = null;
+    lockScreenOpen = false;
+    document.getElementById("lockScreenOverlay").classList.add("hidden");
+    document.getElementById("punchAlertModal").classList.add("hidden");
+    render();
+  });
+
+  async function fetchKunmingWeather() {
+    try {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 3000);
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=24.8801&longitude=102.8329&current=temperature_2m,relative_humidity_2m,weather_code,uv_index&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=1";
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return;
+      const data = await res.json();
+      const t = Math.round(data.current.temperature_2m);
+      const hi = Math.round(data.daily.temperature_2m_max[0]);
+      const lo = Math.round(data.daily.temperature_2m_min[0]);
+      const hum = Math.round(data.current.relative_humidity_2m);
+      const uv = Math.round(data.current.uv_index ?? 6);
+      const rain = Math.round(data.daily.precipitation_probability_max[0] ?? 10);
+      const code = data.current.weather_code;
+      const condMap = { 0: "晴朗", 1: "晴间多云", 2: "多云", 3: "阴天", 45: "轻雾", 61: "小雨", 63: "中雨", 80: "阵雨" };
+      const cond = condMap[code] || (code >= 51 ? "阵雨" : "晴间多云");
+      const range = hi - lo;
+      let dressTitle = t >= 22 ? "透气短袖 + 轻薄防晒衫" : (t >= 15 ? "薄针织 + 轻便防风外套" : "保暖打底 + 外套");
+      let dressDetail = `昆明昼夜温差约 ${range}°C`;
+      if (rain >= 40) dressDetail += `，降雨概率 ${rain}% 记得带伞`;
+      else if (uv >= 6) dressDetail += `，高原紫外线 UV ${uv} 较强记得防晒`;
+      dressDetail += "。";
+      weather = { temp: t, high: hi, low: lo, humidity: hum, uv, rainProb: rain, condition: cond, dressTitle, dressDetail };
+      render();
+    } catch (_) {}
+  }
+
+  setInterval(() => {
+    simSecondsOffset = simSecondsOffset > 1 ? simSecondsOffset - 1 : 59;
+    if (lockScreenOpen) {
+      document.getElementById("lockBannerCountdown").textContent = `04:${String(simSecondsOffset).padStart(2, "0")}`;
+    }
+  }, 1000);
+
+  render();
+  fetchKunmingWeather();
+})();
+</script>
+</body>
+</html>
