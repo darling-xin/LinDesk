@@ -1,6 +1,7 @@
 import SwiftUI
 
-private struct LinLiquidGlassModifier<S: Shape>: ViewModifier {
+@MainActor
+private struct LinLiquidGlassModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
 
@@ -53,8 +54,9 @@ private struct LinLiquidGlassModifier<S: Shape>: ViewModifier {
 }
 
 public extension View {
+    @MainActor
     @ViewBuilder
-    func linLiquidGlass<S: Shape>(
+    func linLiquidGlass<S: InsettableShape>(
         tint: Color? = nil,
         interactive: Bool = false,
         in shape: S = Capsule()
@@ -62,6 +64,7 @@ public extension View {
         modifier(LinLiquidGlassModifier(tint: tint, interactive: interactive, shape: shape))
     }
 
+    @MainActor
     @ViewBuilder
     func linGlassButtonStyle(prominent: Bool = false, tint: Color? = nil) -> some View {
         #if compiler(>=6.2)
@@ -82,6 +85,7 @@ public extension View {
         #endif
     }
 
+    @MainActor
     @ViewBuilder
     private func fallbackButtonStyle(prominent: Bool, tint: Color?) -> some View {
         if prominent {

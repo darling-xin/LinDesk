@@ -284,11 +284,12 @@ public final class ThemeManager {
 }
 
 /// 极简全局设计令牌（内容卡片保持克制净色 + 1px 细线，每屏仅单一主题强调色）
+@MainActor
 public enum AppTheme {
-    public static let tagRadius: CGFloat = 6
-    public static let controlRadius: CGFloat = 10
-    public static let innerCardRadius: CGFloat = 12
-    public static let cardRadius: CGFloat = 16
+    public nonisolated static let tagRadius: CGFloat = 6
+    public nonisolated static let controlRadius: CGFloat = 10
+    public nonisolated static let innerCardRadius: CGFloat = 12
+    public nonisolated static let cardRadius: CGFloat = 16
 
     public static var bg: Color {
         let p = ThemeManager.shared.palette
@@ -365,8 +366,8 @@ public enum AppTheme {
     }
 
     /// 打卡前 5 分钟鲜艳强提醒专属渐变起止色
-    public static let urgentPunchStart = Color(hex: "#FF2E59")
-    public static let urgentPunchEnd = Color(hex: "#FF8C24")
+    public nonisolated static let urgentPunchStart = Color(hex: "#FF2E59")
+    public nonisolated static let urgentPunchEnd = Color(hex: "#FF8C24")
 
     private static func adaptive(light: ThemePalette.RGBA, dark: ThemePalette.RGBA) -> Color {
         #if canImport(UIKit)
@@ -381,6 +382,7 @@ public enum AppTheme {
 }
 
 /// 兼容原有 LinTheme 引用的极简别名
+@MainActor
 public enum LinTheme {
     public static var mint: Color { AppTheme.accent }
     public static var coral: Color { AppTheme.danger }
@@ -395,8 +397,8 @@ public enum LinTheme {
     public static var cardSurface: Color { AppTheme.card }
     public static var cardStroke: Color { AppTheme.hairline }
 
-    public static let cornerCard: CGFloat = AppTheme.cardRadius
-    public static let cornerControl: CGFloat = AppTheme.controlRadius
+    public nonisolated static let cornerCard: CGFloat = AppTheme.cardRadius
+    public nonisolated static let cornerControl: CGFloat = AppTheme.controlRadius
 
     public static var springBackdrop: some View {
         AppTheme.bg.ignoresSafeArea()
