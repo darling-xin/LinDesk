@@ -224,12 +224,37 @@ public final class AppState {
         if let byName = shifts.first(where: { $0.name == label || $0.shortCode == label }) {
             return byName.id
         }
+
+        // 休息类标签（含「休 / 假」或空单元格）必须落到休息班次，绝不能注册成 8:30-17:30 的上班班次，
+        // 否则休息日会被当成上班日而产生打卡提醒。
+        let isRestLabel = label.isEmpty
+            || label.contains("休")
+            || label.contains("假")
+            || label == "/" || label == "-" || label == "--" || label == "——" || label == "无"
+
+        if isRestLabel {
+            if let restShift = shifts.first(where: \.isRestLike) {
+                return restShift.id
+            }
+            let created = ShiftTemplate(
+                name: "休息",
+                shortCode: "休",
+                startHour: 0, startMinute: 0,
+                endHour: 0, endMinute: 0,
+                colorHex: "#10B981",
+                isRest: true,
+                requiresReport: false
+            )
+            shifts.append(created)
+            return created.id
+        }
+
         // 新班次名称自动注册为默认白班时段模板，方便后续继续编辑时间
         let palette = ShiftTemplate.presetColors
         let color = palette[shifts.count % palette.count]
         let created = ShiftTemplate(
-            name: label.isEmpty ? "白班" : label,
-            shortCode: String((label.isEmpty ? "班" : label).prefix(1)),
+            name: label,
+            shortCode: String(label.prefix(1)),
             startHour: 8, startMinute: 30,
             endHour: 17, endMinute: 30,
             colorHex: color,
@@ -255,7 +280,7 @@ public final class AppState {
     public var restCountdownInfo: (daysRemaining: Int, nextRestDate: Date?, hasSchedule: Bool) {
         let cal = Calendar.mondayFirst
         let todayStart = cal.startOfDay(for: effectiveNow)
-        if todayMyShift?.isRest == true {
+        if todayMyShift?.isRestLike == true {
             return (0, todayStart, true)
         }
         var hasAnyShift = todayMyShift != nil
@@ -264,7 +289,7 @@ public final class AppState {
             guard let d = cal.date(byAdding: .day, value: offset, to: todayStart) else { continue }
             if let s = shift(for: myID, on: d) {
                 hasAnyShift = true
-                if s.isRest {
+                if s.isRestLike {
                     return (workDays, d, true)
                 }
                 workDays += 1
@@ -276,7 +301,7 @@ public final class AppState {
     // MARK: - 首页每日任务提醒（会员/跟诊 -> 发报表；其他班次 -> 录工作表；勾选后当天消失）
 
     public var dailyTaskPrompt: DailyTaskPrompt {
-        guard let s = todayMyShift, !s.isRest else { return .none }
+        guard let s = todayMyShift, !s.isRestLike else { return .none }
         if completedDailyTaskKeys.contains(todayKey) { return .none }
         if s.requiresReport || s.name.contains("会员") || s.name.contains("跟诊") {
             return .report(shiftName: s.name)
@@ -316,15 +341,16 @@ public final class AppState {
     public func evaluatePunchWindowAndTriggerIfNeeded() {
         guard punchReminderEnabled,
               let shift = todayMyShift,
-              !shift.isRest else { return }
+              shift.isPunchReminderEligible else { return }
 
         if let snooze = snoozedUntil, effectiveNow < snooze { return }
 
         let cal = Calendar.current
+        // 严格只在上/下班前 5 分钟这一窗口内触发，其余时间一律不弹窗、不响铃
         if let start = shift.startDate(on: effectiveNow, calendar: cal),
            !completedPunchInKeys.contains(todayKey) {
             let mins = start.timeIntervalSince(effectiveNow) / 60.0
-            if mins <= 5.0 && mins >= -2.0 && activePunchModal == nil {
+            if mins <= 5.0 && mins >= 0 && activePunchModal == nil {
                 triggerPunchAlert(shiftName: shift.name, isClockIn: true, targetDate: start, isTest: false)
                 return
             }
@@ -333,10 +359,21 @@ public final class AppState {
         if let end = shift.endDate(on: effectiveNow, calendar: cal),
            !completedPunchOutKeys.contains(todayKey) {
             let mins = end.timeIntervalSince(effectiveNow) / 60.0
-            if mins <= 5.0 && mins >= -2.0 && activePunchModal == nil {
+            if mins <= 5.0 && mins >= 0 && activePunchModal == nil {
                 triggerPunchAlert(shiftName: shift.name, isClockIn: false, targetDate: end, isTest: false)
             }
         }
+    }
+
+    /// 手动开启 / 关闭自动打卡提醒。关闭时立即清除全部已排定提醒（含系统闹钟与锁屏卡片）。
+    public func setPunchReminderEnabled(_ enabled: Bool) {
+        punchReminderEnabled = enabled
+        if !enabled {
+            activePunchModal = nil
+            snoozedUntil = nil
+        }
+        persist()
+        syncPunchRemindersAsync()
     }
 
     public func triggerPunchAlert(shiftName: String, isClockIn: Bool, targetDate: Date, isTest: Bool) {
@@ -376,7 +413,7 @@ public final class AppState {
     }
 
     public func nextPunchTargetSummary() -> (label: String, timeText: String, isDone: Bool, isUrgent: Bool, targetDate: Date?, isClockIn: Bool) {
-        guard let shift = todayMyShift, !shift.isRest else {
+        guard let shift = todayMyShift, shift.isPunchReminderEligible else {
             return ("暂无排班或今日休息", "--:--", true, false, nil, true)
         }
         let cal = Calendar.current

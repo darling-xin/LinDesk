@@ -19,7 +19,7 @@ public enum MetroScheduleEngine {
         var shouldHighlightCard = false
         var phase: TrainBroadcastState.CommutePhase = .standby
 
-        if let shift = todayShift, !shift.isRest,
+        if let shift = todayShift, !shift.isRestLike,
            let shiftStart = shift.startDate(on: now, calendar: cal),
            let shiftEnd = shift.endDate(on: now, calendar: cal) {
             let minsToWork = shiftStart.timeIntervalSince(now) / 60.0

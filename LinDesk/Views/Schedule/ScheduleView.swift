@@ -413,7 +413,7 @@ struct ScheduleView: View {
                                 .padding(.vertical, 5)
                                 .background(AppTheme.raised, in: RoundedRectangle(cornerRadius: AppTheme.tagRadius, style: .continuous))
 
-                                if let shift, !shift.isRest {
+                                if let shift, !shift.isRestLike {
                                     Text(shift.timeRangeText)
                                         .font(.system(size: 11, weight: .medium))
                                         .monospacedDigit()

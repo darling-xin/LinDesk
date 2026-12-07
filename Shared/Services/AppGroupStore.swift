@@ -137,7 +137,7 @@ public final class AppGroupStore: @unchecked Sendable {
 
         let todayShift = shift(on: startOfToday)
         let todayName = todayShift?.name ?? "待导入"
-        if todayShift?.isRest == true {
+        if todayShift?.isRestLike == true {
             return (0, startOfToday, todayName, true)
         }
 
@@ -147,7 +147,7 @@ public final class AppGroupStore: @unchecked Sendable {
             guard let d = cal.date(byAdding: .day, value: offset, to: startOfToday) else { continue }
             if let s = shift(on: d) {
                 hasAnyFutureShift = true
-                if s.isRest {
+                if s.isRestLike {
                     return (workingDaysCount, d, todayName, true)
                 }
                 workingDaysCount += 1

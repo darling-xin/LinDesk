@@ -39,7 +39,7 @@ public struct ShiftTemplate: Codable, Identifiable, Hashable, Sendable {
     }
 
     public var timeRangeText: String {
-        if isRest { return "全天休息" }
+        if isRestLike { return "全天休息" }
         return String(format: "%02d:%02d - %02d:%02d", startHour, startMinute, endHour, endMinute)
     }
 
@@ -51,8 +51,26 @@ public struct ShiftTemplate: Codable, Identifiable, Hashable, Sendable {
         String(format: "%02d:%02d", endHour, endMinute)
     }
 
+    /// 是否按休息处理：除显式 isRest 外，对名称含「休 / 假」的班次做兜底判定，
+    /// 防止自定义或导入生成的班次漏勾「休息」而导致休息日仍然响铃。
+    public var isRestLike: Bool {
+        if isRest { return true }
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return n.contains("休") || n.contains("假")
+    }
+
+    /// 上下班时间是否有效：起止时间全为 00:00 视为无效班次（多为误建），不参与任何打卡提醒
+    public var hasValidWorkTime: Bool {
+        !(startHour == 0 && startMinute == 0 && endHour == 0 && endMinute == 0)
+    }
+
+    /// 该班次是否应当产生上下班打卡提醒
+    public var isPunchReminderEligible: Bool {
+        !isRestLike && hasValidWorkTime
+    }
+
     public func startDate(on day: Date, calendar: Calendar = .current) -> Date? {
-        guard !isRest else { return nil }
+        guard !isRestLike else { return nil }
         var comps = calendar.dateComponents([.year, .month, .day], from: day)
         comps.hour = startHour
         comps.minute = startMinute
@@ -61,7 +79,7 @@ public struct ShiftTemplate: Codable, Identifiable, Hashable, Sendable {
     }
 
     public func endDate(on day: Date, calendar: Calendar = .current) -> Date? {
-        guard !isRest, let start = startDate(on: day, calendar: calendar) else { return nil }
+        guard !isRestLike, let start = startDate(on: day, calendar: calendar) else { return nil }
         var comps = calendar.dateComponents([.year, .month, .day], from: day)
         comps.hour = endHour
         comps.minute = endMinute
@@ -157,7 +175,7 @@ public struct ShiftTemplate: Codable, Identifiable, Hashable, Sendable {
             .replacingOccurrences(of: "–", with: "-")
         let compact = trimmed.replacingOccurrences(of: " ", with: "")
 
-        let restTemplate = templates.first(where: \.isRest)
+        let restTemplate = templates.first(where: \.isRestLike)
 
         // 1. 休息类：含「休」「假」或空单元格 / 斜杠 / 横线 / 无
         if compact.isEmpty || compact.contains("休") || compact.contains("假")
@@ -165,7 +183,7 @@ public struct ShiftTemplate: Codable, Identifiable, Hashable, Sendable {
             return (restTemplate, compact.isEmpty ? "休" : compact)
         }
 
-        let workTemplates = templates.filter { !$0.isRest }
+        let workTemplates = templates.filter { !$0.isRestLike }
 
         // 2. 精确匹配班次名称或简称
         if let exact = workTemplates.first(where: { $0.name == compact || $0.shortCode == compact }) {

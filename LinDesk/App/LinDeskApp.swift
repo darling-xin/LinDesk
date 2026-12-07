@@ -5,6 +5,7 @@ struct LinDeskApp: App {
     @State private var appState = AppState()
     @State private var themeManager = ThemeManager.shared
     @State private var selectedTab: AppTab = .home
+    @Environment(\.scenePhase) private var scenePhase
 
     enum AppTab: Hashable {
         case home
@@ -26,6 +27,21 @@ struct LinDeskApp: App {
                     while !Task.isCancelled {
                         try? await Task.sleep(for: .seconds(15))
                         appState.currentTime = Date()
+                        appState.evaluatePunchWindowAndTriggerIfNeeded()
+                    }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    // 每次回到前台都重新同步：先清空全部历史提醒，再按当前排班重排，
+                    // 避免跨天 / 改班后旧闹钟残留而在休息日或非上班时间误响。
+                    guard phase == .active else { return }
+                    appState.currentTime = Date()
+                    Task {
+                        await appState.punchManager.syncUpcomingReminders(
+                            shifts: appState.shifts,
+                            schedule: appState.schedule,
+                            myID: appState.myID,
+                            enabled: appState.punchReminderEnabled
+                        )
                         appState.evaluatePunchWindowAndTriggerIfNeeded()
                     }
                 }

@@ -73,15 +73,8 @@ struct PunchStatusCard: View {
                     .tint(AppTheme.accentFill)
                     .fixedSize()
                     .onChange(of: appState.punchReminderEnabled) { _, newValue in
-                        appState.persist()
-                        Task {
-                            await appState.punchManager.syncUpcomingReminders(
-                                shifts: appState.shifts,
-                                schedule: appState.schedule,
-                                myID: appState.myID,
-                                enabled: newValue
-                            )
-                        }
+                        // 统一走 setPunchReminderEnabled：关闭时立即清空全部已排定提醒（通知 / 系统闹钟 / 锁屏卡片）
+                        appState.setPunchReminderEnabled(newValue)
                     }
                 }
             }

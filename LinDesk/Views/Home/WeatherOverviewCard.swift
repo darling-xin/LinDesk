@@ -28,7 +28,7 @@ struct WeatherOverviewCard: View {
                             Text("明日：\(tomorrowShift?.name ?? "未排班")")
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(AppTheme.textMuted)
-                            if let tomorrowShift, !tomorrowShift.isRest {
+                            if let tomorrowShift, !tomorrowShift.isRestLike {
                                 Text(tomorrowShift.startTimeText)
                                     .font(.system(size: 12, weight: .semibold))
                                     .monospacedDigit()
