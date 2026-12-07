@@ -1,0 +1,88 @@
+# Codemagic 构建配置 —— LinDesk 无签名 IPA（供 Sideloadly 侧载）
+# 文档：https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+#
+# 与 .github/workflows/build-ios.yml 等价的构建流程，改由 Codemagic macOS 机器执行。
+# GitHub 托管 macOS runner 当前无法为该账号分配，故新增此通道。
+
+workflows:
+  ios-unsigned-ipa:
+    name: Build unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+
+    environment:
+      # 固定 Xcode 26.3：工程最后一次修复是针对 Xcode 26 的，
+      # 且 AlarmKit 需要 iOS 26 SDK。Codemagic 默认 latest 已是 27.2，可能引入新的编译问题。
+      xcode: 26.3
+      vars:
+        XCODE_PROJECT: "LinDesk.xcodeproj"
+        XCODE_TARGET: "LinDesk"
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+
+    scripts:
+      - name: Show toolchain
+        script: |
+          set -e
+          echo "--- Xcode ---"
+          xcodebuild -version
+          echo "--- Swift ---"
+          swift --version
+          echo "--- macOS ---"
+          sw_vers
+
+      - name: Show project targets
+        script: |
+          set -e
+          xcodebuild -list -project "$XCODE_PROJECT"
+
+      - name: Build .app (unsigned)
+        script: |
+          set -e
+          xcodebuild build \
+            -project "$XCODE_PROJECT" \
+            -target "$XCODE_TARGET" \
+            -configuration Release \
+            -sdk iphoneos \
+            CONFIGURATION_BUILD_DIR="$CM_BUILD_DIR/build/Products" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Package IPA
+        script: |
+          set -e
+          APP="$CM_BUILD_DIR/build/Products/LinDesk.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::未找到构建产物 $APP"
+            find "$CM_BUILD_DIR/build" -maxdepth 4 -name "*.app" -print || true
+            exit 1
+          fi
+
+          OUT="$CM_BUILD_DIR/build/ipa"
+          rm -rf "$OUT"
+          mkdir -p "$OUT/Payload"
+          cp -R "$APP" "$OUT/Payload/"
+
+          test -f "$OUT/Payload/LinDesk.app/Info.plist"
+          (cd "$OUT" && zip -qry LinDesk.ipa Payload)
+
+          rm -rf "$OUT/Payload/LinDesk.app/PlugIns"
+          test -f "$OUT/Payload/LinDesk.app/Info.plist"
+          (cd "$OUT" && zip -qry LinDesk-NoExtensions.ipa Payload)
+
+          rm -rf "$OUT/Payload"
+          ls -lh "$OUT"/*.ipa
+
+    artifacts:
+      - build/ipa/LinDesk.ipa
+      - build/ipa/LinDesk-NoExtensions.ipa
+      - /tmp/xcodebuild_logs/*.log
